@@ -8,11 +8,12 @@
 //    (Console Firebase > Paramètres du projet > Vos applications > Config).
 //    Tant que apiKey est vide, le site tourne en mode démo : les votes
 //    restent sur le téléphone et ne sont partagés avec personne.
+// (Ces valeurs sont publiques par nature : la sécurité vient des règles Firestore.)
 export const FIREBASE = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
+  apiKey: "AIzaSyC-fce0RlYZBky_pDubhi18BsJCkH3Q8Io",
+  authDomain: "influence-3731d.firebaseapp.com",
+  projectId: "influence-3731d",
+  appId: "1:2428670365:web:f752fbd904dfaf2b121f74"
 };
 
 // 2) L'événement
