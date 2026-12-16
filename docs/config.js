@@ -100,7 +100,7 @@ export const CATEGORIES = [
         tag: "Sport et performance",
         desc: "Le Champion de Tout. Médaillé dans des disciplines qui n’existent pas encore, il transforme chaque défi en record, et chaque record en contenu.",
         url: "https://six-doigts-eight.vercel.app/talents/leo", stats: [["2,1 M", "abonnés"], ["47", "médailles (dont 46 en chocolat)"]] },
-      { id: "mo-plafond", name: "Mo Plafond", color: "#c2410c",
+      { id: "mo-plafond", name: "Mo Plafond", agency: "Sous Influence", color: "#c2410c",
         photo: "assets/influenceurs/mo-plafond.jpg", face: "assets/influenceurs/mo-plafond-face.jpg", focus: "44% 20%",
         tag: "Streetball et basket",
         desc: "Meneur de streetball de 1,30 m qui filme le basket « à hauteur de sol ». Entre moves techniques, vannes et transmission aux jeunes, il montre le basket que personne ne voit. « Le plafond, c’est dans ta tête. »",
@@ -116,7 +116,7 @@ export const CATEGORIES = [
         desc: "DJ du dimanche, champion de la chenille catégorie salle des fêtes. Chasse, pêche et platines à Saint-Pantaléon. « Je rends les clés à la mairie avant 22 h. »",
         url: "https://flopify.pages.dev/dede.html", stats: [["380 k", "abonnés"], ["45 min", "de chenille sans interruption"]] },
       { id: "franck", name: "Franck Duroc", agency: "La Niche", color: "#1f2a44",
-        photo: "assets/la-niche/franck.webp", face: "assets/la-niche/franck-face.webp", focus: "50% 25%",
+        photo: "assets/la-niche/franck.webp", face: "assets/la-niche/franck-face.webp", focus: "45% 15%",
         tag: "Le shérif du parking",
         desc: "Uniforme repassé, pause café, puis tournée des lignes, de Paris à Biarritz. « Tant que je serai là, aucune roue ne dépassera de la ligne. »",
         url: "https://laniche.pierrelepottier.chatgpt.site/talent/asvp", stats: [["12 400", "abonnés"], ["@sherif.du.parking", "pseudo"]] },
@@ -137,7 +137,7 @@ export const CATEGORIES = [
     linkLabel: null,          // null = pas de bouton vers un site ou un profil
     round: true,
     nominees: [
-      { id: "maitre-geoff", name: "Maître Geoff", color: "#1e3a8a",
+      { id: "maitre-geoff", name: "Maître Geoff", agency: "Sous Influence", color: "#1e3a8a",
         photo: "assets/influenceurs/maitre-geoff.jpg", face: "assets/influenceurs/maitre-geoff-face.jpg", focus: "47% 20%",
         tag: "Farces chics et flegme absolu",
         desc: "Le gourou sérénité : un flegme à toute épreuve et des canulars invisibles. Il piège son équipe et ses invités en silence, sans jamais hausser le ton. « Respire. Je prépare quelque chose. »",
