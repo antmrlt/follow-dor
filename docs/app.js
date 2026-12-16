@@ -164,8 +164,12 @@ function ensureWatch() {
 
 /* ================= views ================= */
 const app = $('#app');
+// personnes avec photo : la photo remplit la carte et le haut de la fiche
+const isShot = (n, c) => !!(c.round && n.photo);
+const thumb = (n) => n.face || n.photo;
+const shot = (n, lazy) => `<img class="shot" src="${esc(n.photo)}" alt=""${n.focus ? ` style="object-position:${esc(n.focus)}"` : ''}${lazy ? ' loading="lazy"' : ''} decoding="async">`;
 const face = (n, c, cls) => n.photo
-  ? `<span class="logo has ${c.round ? 'round' : ''} ${cls}"><img src="${esc(n.photo)}" alt="${c.round ? 'Photo de' : 'Logo'} ${esc(n.name)}" loading="lazy" decoding="async"></span>`
+  ? `<span class="logo has ${c.round ? 'round' : ''} ${cls}"><img src="${esc(c.round ? thumb(n) : n.photo)}" alt="${c.round ? 'Photo de' : 'Logo'} ${esc(n.name)}" loading="lazy" decoding="async"></span>`
   : `<span class="logo ${c.round ? 'round' : ''} ${cls}" aria-hidden="true">${esc(n.name.charAt(0))}</span>`;
 const segs = (count, on) => `<span class="segs" aria-hidden="true">${Array.from({ length: count }, (_, i) => `<i class="${i <= on ? 'on' : ''}"></i>`).join('')}</span>`;
 
@@ -196,7 +200,7 @@ function viewHub() {
       return `<li class="in" style="--i:${i + 3}"><a class="cat ${m ? 'is-done' : ''}" href="${m ? `#resultats/${c.id}` : `#${c.id}`}" style="--c:${esc(c.color)}">
         <span class="cat-top"><span class="cat-num">Catégorie ${i + 1}</span>${m ? `<span class="pill light">${ICON.tick} Voté</span>` : ''}</span>
         <h2>${esc(c.title)}</h2>
-        <span class="faces" aria-hidden="true">${listOf(c).map((n) => `<span style="--c:${esc(n.color)}">${n.photo ? `<img src="${esc(n.photo)}" alt="">` : esc(n.name.charAt(0))}</span>`).join('')}</span>
+        <span class="faces" aria-hidden="true">${listOf(c).map((n) => `<span style="--c:${esc(n.color)}">${n.photo ? `<img src="${esc(thumb(n))}" alt="">` : esc(n.name.charAt(0))}</span>`).join('')}</span>
         <span class="cat-foot"><span>${m ? `Ton vote : <b>${esc(m.name)}</b> · voir les résultats` : `${c.nominees.length} ${esc(c.plural)} en lice`}</span>${ICON.next}</span>
       </a></li>`;
     }).join('')}
@@ -217,13 +221,13 @@ function viewCategory(c) {
   ${m ? `<div class="wrap voted in" style="--i:3"><a href="#resultats/${c.id}"><span>Tu as voté pour <b>${esc(m.name)}</b></span><span class="go">Résultats ${ICON.next}</span></a></div>` : ''}
   <section class="carousel" aria-roledescription="carrousel" aria-label="${esc(cap(c.plural))} nommés">
     <div class="rail" id="rail" tabindex="0" aria-label="Faire défiler les ${esc(c.plural)}">
-      ${list.map((x, i) => `<article class="card in" style="--c:${esc(x.color)};--i:${i + 3}" role="group" aria-roledescription="diapositive" aria-label="${i + 1} sur ${n} : ${esc(x.name)}">
+      ${list.map((x, i) => `<article class="card in${isShot(x, c) ? ' photo' : ''}" style="--c:${esc(x.color)};--i:${i + 3}" role="group" aria-roledescription="diapositive" aria-label="${i + 1} sur ${n} : ${esc(x.name)}">
         ${segs(n, i)}
         <span class="num">${esc(c.label)} ${i + 1} sur ${n}</span>
-        ${face(x, c, '')}
+        ${isShot(x, c) ? shot(x, i > 1) : face(x, c, '')}
         <h2 class="fit">${esc(x.name)}</h2>
-        <p class="tag">${esc(x.tag)}</p>
-        <a class="btn light" href="#${c.id}/${esc(x.id)}">Découvrir ${esc(x.name)} ${ICON.next}</a>
+        <p class="tag">${x.agency ? `<b>${esc(x.agency)}</b> · ` : ''}${esc(x.tag)}</p>
+        <a class="btn light" href="#${c.id}/${esc(x.id)}">Découvrir<span class="sr"> ${esc(x.name)}</span> ${ICON.next}</a>
       </article>`).join('')}
     </div>
     <div class="wrap ctrl">
@@ -240,17 +244,18 @@ function viewCategory(c) {
 function viewNominee(c, x) {
   const list = listOf(c), i = list.indexOf(x), n = list.length;
   const p = list[(i - 1 + n) % n], nx = list[(i + 1) % n];
-  return `<div class="hero" style="--c:${esc(x.color)}">
+  return `<div class="hero${isShot(x, c) ? ' photo' : ''}" style="--c:${esc(x.color)}">
+    ${isShot(x, c) ? shot(x, false) : ''}
     <div class="hero-in">
       ${segs(n, i)}
       <div class="bar"><a class="iconbtn" href="#${c.id}" aria-label="Retour : ${esc(c.title)}">${ICON.prev}</a><span class="count">${i + 1} / ${n}</span></div>
-      ${face(x, c, 'in')}
+      ${isShot(x, c) ? '' : face(x, c, 'in')}
       <h1 class="in fit" style="--i:1" tabindex="-1">${esc(x.name)}</h1>
     </div>
   </div>
   <div class="sheet-page" style="--ac:${esc(x.color)}">
     <div class="wrap">
-      <p class="kicker in" style="--i:2">${esc(c.title)}</p>
+      <p class="kicker in" style="--i:2">${esc(c.title)}${x.agency ? ` · ${esc(x.agency)}` : ''}</p>
       <p class="tag in" style="--i:2">${esc(x.tag)}</p>
       <p class="desc in" style="--i:3">${esc(x.desc)}</p>
       ${x.stats && x.stats.length ? `<ul class="chips in" style="--i:4" aria-label="Chiffres clés">${x.stats.map((s) => `<li><b>${esc(s[0])}</b> ${esc(s[1])}</li>`).join('')}</ul>` : ''}

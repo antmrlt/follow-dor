@@ -81,6 +81,8 @@ main[data-v=category] .rail{flex:1 0 auto}
 .logo.round{border-radius:50%}
 .logo.has{background:#fff;border-color:#fff;padding:14%}
 .logo img{width:100%;height:100%;object-fit:contain}
+.logo.round.has{padding:0;background:rgba(0,0,0,.2)}
+.logo.round img{object-fit:cover}
 .card .logo{width:clamp(5.5rem, 30vw, 8.25rem);aspect-ratio:1;font-size:clamp(2.5rem, 13vw, 3.5rem);margin-top:.5rem}
 .card h2{font-size:clamp(2rem, 10vw, 3rem);margin-top:auto;padding-top:.5rem}
 .card .tag{font-size:1rem;line-height:1.35}
@@ -89,6 +91,15 @@ main[data-v=category] .rail{flex:1 0 auto}
 .card{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .card:has(.btn:active){transform:scale(.98)}
 .card:has(.btn:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
+/* personne avec photo : la photo remplit la carte / le haut de la fiche, texte sur dégradé */
+.card.photo,.hero.photo{position:relative;isolation:isolate;overflow:hidden}
+.card.photo,.hero.photo{background:#111}
+img.shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.card.photo::before,.hero.photo::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.5) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 42%,rgba(0,0,0,.72) 78%,rgba(0,0,0,.85) 100%)}
+.card.photo .tag b{font-weight:700}
+.hero.photo{min-height:clamp(22rem, 62vh, 36rem);min-height:clamp(22rem, 62svh, 36rem);padding-bottom:3.75rem}
+.hero.photo .iconbtn{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hero.photo h1,.card.photo h2{text-shadow:0 2px 18px rgba(0,0,0,.4)}
 .ctrl{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:1rem}
 .dots{display:flex;gap:0;margin-left:-4px}
 .dots button{width:32px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}

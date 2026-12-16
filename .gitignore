@@ -4,3 +4,8 @@ node_modules/
 .DS_Store
 Thumbs.db
 _prototype-claude/
+
+# sources images brutes (on publie les versions optimisées de docs/assets)
+/*.png
+/*.jpg
+/*.jpeg

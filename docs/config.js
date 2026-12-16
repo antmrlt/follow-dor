@@ -30,9 +30,15 @@ export const AWARD = {
 //      (voir le README, « Modifier les nommés »).
 //    - color : couleur de fond de la carte. Garde une couleur assez foncée
 //      pour que le texte blanc reste lisible (contraste 4.5:1 minimum).
-//    - photo : chemin d'une image, par ex. "assets/photos/nova.png".
-//      null = initiale en placeholder. Logos : fond transparent idéalement ;
-//      photos de personnes : carrées, cadrées sur le visage.
+//    - photo : chemin d'une image, par ex. "assets/sous-influence/inf-1.jpg".
+//      null = initiale en placeholder. Logos : fond transparent idéalement.
+//      Personnes : photo portrait (format 4:5, ~800 px de large, en .jpg),
+//      affichée en plein format sur la carte et sur la fiche.
+//    - face (personnes, optionnel) : petite photo carrée cadrée sur le
+//      visage, pour les pastilles rondes. Sinon la photo est recadrée.
+//    - focus (optionnel) : point de la photo à garder visible quand elle
+//      est recadrée, par ex. "50% 25%" (horizontal, vertical).
+//    - agency (influenceurs, optionnel) : agence du talent.
 //    - url : site ou profil (https://...).
 //    Contenu provisoire : remplace les noms, textes, chiffres et liens.
 export const CATEGORIES = [
@@ -73,8 +79,10 @@ export const CATEGORIES = [
     linkLabel: "Voir le profil",
     round: true,
     nominees: [
-      { id: "maya", name: "Maya", color: "#c2185b", photo: null, tag: "Mode et lifestyle",
-        desc: "Looks du quotidien, coulisses de shootings et bonnes adresses : Maya partage son univers avec humour et sincérité.",
+      { id: "maya", name: "Influenceur 1", agency: "Sous Influence", color: "#c2185b",
+        photo: "assets/sous-influence/inf-1.jpg", face: "assets/sous-influence/inf-1-face.jpg", focus: "46% 28%",
+        tag: "Gaming et streaming",
+        desc: "Texte de présentation à venir.",
         url: "https://example.com", stats: [["1,2M", "abonnés"], ["Instagram", "réseau principal"]] },
       { id: "sacha", name: "Sacha", color: "#1d4ed8", photo: null, tag: "Tech et gaming",
         desc: "Tests de matériel, lives et vidéos tutos : Sacha rend la tech accessible à tout le monde.",
