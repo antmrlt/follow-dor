@@ -227,10 +227,10 @@ function viewCategory(c) {
     <div class="rail" id="rail" tabindex="0" aria-label="Faire défiler les ${esc(c.plural)}">
       ${list.map((x, i) => `<article class="card in${isShot(x, c) ? ' photo' : ''}" style="--c:${esc(x.color)};--i:${i + 3}" role="group" aria-roledescription="diapositive" aria-label="${i + 1} sur ${n} : ${esc(x.name)}">
         ${segs(n, i)}
-        <span class="num">${esc(c.label)} ${i + 1} sur ${n}</span>
+        <span class="card-top"><span class="num">${esc(c.label)} ${i + 1} sur ${n}</span>${x.agency ? `<span class="agpill">${esc(x.agency)}</span>` : ''}</span>
         ${isShot(x, c) ? shot(x, i > 1) : face(x, c, '')}
         <h2 class="fit">${esc(x.name)}</h2>
-        <p class="tag">${x.agency ? `<b>${esc(x.agency)}</b> · ` : ''}${esc(x.tag)}</p>
+        <p class="tag">${esc(x.tag)}</p>
         <a class="btn light" href="#${c.id}/${esc(x.id)}">Découvrir<span class="sr"> ${esc(x.name)}</span> ${ICON.next}</a>
       </article>`).join('')}
     </div>
@@ -294,7 +294,7 @@ function viewResults(c, fresh) {
   <div class="wrap">
     <ol class="poll" id="poll" data-cat="${c.id}" aria-label="Classement : ${esc(c.title)}">
       ${list.map((x, i) => `<li data-row="${esc(x.id)}" class="in" style="--c:${esc(x.color)};--i:${i + 2}">
-        <div class="row"><span class="rk" data-rk aria-hidden="true"></span><span class="nm"><span class="sr" data-sr></span>${esc(x.name)}<span data-badges></span></span><span class="pc" data-pct aria-hidden="true">0 %</span></div>
+        <div class="row"><span class="rk" data-rk aria-hidden="true"></span><span class="nm"><span class="sr" data-sr></span>${esc(x.name)}${x.agency ? `<small class="ag">${esc(x.agency)}</small>` : ''}<span data-badges></span></span><span class="pc" data-pct aria-hidden="true">0 %</span></div>
         <div class="bar" aria-hidden="true"><i data-bar></i></div>
         <p class="ct" data-ct></p>
       </li>`).join('')}

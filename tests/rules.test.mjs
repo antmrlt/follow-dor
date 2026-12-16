@@ -39,9 +39,9 @@ await t('non connecté ne peut pas voter', assertFails(vote(anon, 'agences', 'x'
 await t('alice vote agences : sous-influence', assertSucceeds(vote(alice, 'agences', 'alice', 'sous-influence')));
 await t('alice vote influenceurs : afkevin', assertSucceeds(vote(alice, 'influenceurs', 'alice', 'afkevin')));
 await t('alice vote guests : jade', assertSucceeds(vote(alice, 'guests', 'alice', 'jade')));
-await t('alice ne peut pas revoter dans agences', assertFails(vote(alice, 'agences', 'alice', 'pulse')));
-await t('alice ne peut pas revoter via un autre compteur', assertSucceeds(setDoc(shard(alice, 'agences', '5'), zeros('agences'))).then(() => assertFails(vote(alice, 'agences', 'alice', 'pulse', '5'))));
-await t('alice ne peut pas modifier son vote', assertFails(updateDoc(ballot(alice, 'agences', 'alice'), { a: 'pulse' })));
+await t('alice ne peut pas revoter dans agences', assertFails(vote(alice, 'agences', 'alice', 'six-doigts')));
+await t('alice ne peut pas revoter via un autre compteur', assertSucceeds(setDoc(shard(alice, 'agences', '5'), zeros('agences'))).then(() => assertFails(vote(alice, 'agences', 'alice', 'six-doigts', '5'))));
+await t('alice ne peut pas modifier son vote', assertFails(updateDoc(ballot(alice, 'agences', 'alice'), { a: 'six-doigts' })));
 await t('alice ne peut pas supprimer son vote', assertFails(deleteDoc(ballot(alice, 'agences', 'alice'))));
 await t('bob ne peut pas voter au nom de quelqu’un', assertFails(vote(bob, 'agences', 'carol', 'echo')));
 await t('bob : nommé d’une autre catégorie refusé', assertFails(vote(bob, 'agences', 'bob', 'afkevin')));
@@ -68,7 +68,7 @@ await env.withSecurityRulesDisabled(async (ctx) => {
   const a = (await getDoc(shard(db, 'agences', '3'))).data();
   const g = (await getDoc(shard(db, 'guests', '3'))).data();
   const i = (await getDoc(shard(db, 'influenceurs', '3'))).data();
-  const ok = a['sous-influence'] === 1 && a.echo === 1 && a.pulse === 0 && g.jade === 2 && i.afkevin === 1;
+  const ok = a['sous-influence'] === 1 && a.echo === 1 && a['six-doigts'] === 0 && g.jade === 2 && i.afkevin === 1;
   ok ? pass++ : fail++;
   console.log(ok ? 'ok  ' : 'FAIL', 'compteurs finaux', JSON.stringify({ agences: a, influenceurs: i, guests: g }));
 });
