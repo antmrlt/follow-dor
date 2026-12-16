@@ -16,14 +16,14 @@ service cloud.firestore {
     function nominees() {
       return {
       'agences': ['sous-influence', 'pulse', 'orbit', 'mosaic', 'echo'],
-      'influenceurs': ['afkevin', 'sacha', 'tom', 'lina'],
+      'influenceurs': ['afkevin', 'sacha', 'tom', 'lina', 'mo-plafond', 'maitre-geoff'],
       'guests': ['jade', 'noah', 'zoe', 'hugo', 'nora']
       };
     }
     function zeros() {
       return {
       'agences': {'sous-influence': 0, 'pulse': 0, 'orbit': 0, 'mosaic': 0, 'echo': 0},
-      'influenceurs': {'afkevin': 0, 'sacha': 0, 'tom': 0, 'lina': 0},
+      'influenceurs': {'afkevin': 0, 'sacha': 0, 'tom': 0, 'lina': 0, 'mo-plafond': 0, 'maitre-geoff': 0},
       'guests': {'jade': 0, 'noah': 0, 'zoe': 0, 'hugo': 0, 'nora': 0}
       };
     }

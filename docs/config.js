@@ -82,7 +82,7 @@ export const CATEGORIES = [
       { id: "afkevin", name: "AFKevin", agency: "Sous Influence", color: "#c2185b",
         photo: "assets/sous-influence/inf-1.jpg", face: "assets/sous-influence/inf-1-face.jpg", focus: "46% 28%",
         tag: "Gaming et streaming",
-        desc: "Texte de présentation à venir.",
+        desc: "Il transforme chaque défaite en affaire d’État. Mauvais joueur, excellent avocat de ses propres erreurs.",
         url: "https://example.com", stats: [["1,2M", "abonnés"], ["Instagram", "réseau principal"]] },
       { id: "sacha", name: "Sacha", color: "#1d4ed8", photo: null, tag: "Tech et gaming",
         desc: "Tests de matériel, lives et vidéos tutos : Sacha rend la tech accessible à tout le monde.",
@@ -92,7 +92,17 @@ export const CATEGORIES = [
         url: "https://example.com", stats: [["640K", "abonnés"], ["Instagram", "réseau principal"]] },
       { id: "lina", name: "Lina", color: "#7c3aed", photo: null, tag: "Beauté et skincare",
         desc: "Routines, décryptage d’ingrédients et avis honnêtes : Lina est la référence beauté de sa génération.",
-        url: "https://example.com", stats: [["1,5M", "abonnés"], ["TikTok", "réseau principal"]] }
+        url: "https://example.com", stats: [["1,5M", "abonnés"], ["TikTok", "réseau principal"]] },
+      { id: "mo-plafond", name: "Mo Plafond", color: "#c2410c",
+        photo: "assets/influenceurs/mo-plafond.jpg", face: "assets/influenceurs/mo-plafond-face.jpg", focus: "44% 20%",
+        tag: "Streetball et basket",
+        desc: "Meneur de streetball de 1,30 m qui filme le basket « à hauteur de sol ». Entre moves techniques, vannes et transmission aux jeunes, il montre le basket que personne ne voit. « Le plafond, c’est dans ta tête. »",
+        url: "https://example.com", stats: [["1,30 m", "meneur de jeu"], ["Bordeaux", "Bacalan"]] },
+      { id: "maitre-geoff", name: "Maître Geoff", color: "#1e3a8a",
+        photo: "assets/influenceurs/maitre-geoff.jpg", face: "assets/influenceurs/maitre-geoff-face.jpg", focus: "47% 20%",
+        tag: "Farces chics et flegme absolu",
+        desc: "Le gourou sérénité : un flegme à toute épreuve et des canulars invisibles. Il piège son équipe et ses invités en silence, sans jamais hausser le ton. « Respire. Je prépare quelque chose. »",
+        url: "https://example.com", stats: [["108K", "abonnés"], ["@MaitreGeoff", "pseudo"]] }
     ]
   },
   {
