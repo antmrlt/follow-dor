@@ -57,9 +57,9 @@ export const CATEGORIES = [
     linkLabel: "Visiter le site",
     round: false,             // false = logo, true = photo ronde
     nominees: [
-      { id: "sous-influence", name: "Sous Influence", color: "#d6124a", photo: null, tag: "Lifestyle, mode et beauté",
-        desc: "Sous Influence accompagne les marques premium avec des créateurs triés sur le volet et des campagnes pensées pour Instagram et TikTok.",
-        url: "https://example.com", stats: [["120+", "créateurs"], ["8", "pays"], ["2016", "création"]] },
+      { id: "sous-influence", name: "Sous Influence", color: "#d93600", photo: "assets/sous-influence/logo.webp", tag: "L’agence qui contrôle les algorithmes",
+        desc: "Propulsez votre marque dans la stratosphère digitale. Depuis 2024 (ou 2023, on sait plus), une sélection de talents triée sur le volet. Le volet était cassé.",
+        url: "https://sous-influence-0767b0.gitlab.io/", stats: [["0 %", "de taux d’engagement"], ["0 €", "de CA généré"], ["0", "campagne réussie"]] },
       { id: "six-doigts", name: "Six Doigts", color: "#b9473f", photo: "assets/six-doigts/logo.webp", tag: "Agence de talents IA",
         desc: "Agence de talents IA basée à Bordeaux. Ses talents sont des marionnettes numériques qui vivent sur son site et attendent qu’on tire leurs fils. « Nos talents n’ont ni ego, ni jet-lag, ni bad buzz. Juste des fils, et des résultats. »",
         url: "https://six-doigts-eight.vercel.app/", stats: [["5", "talents"], ["Bordeaux", "ville"], ["100 %", "IA"]] },
