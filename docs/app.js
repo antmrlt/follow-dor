@@ -194,7 +194,7 @@ function viewHub() {
     <p class="in" style="--i:1">${!nx && AWARD.open ? `Tu as voté dans les ${CATS.length} catégories. Les classements bougent en direct.` : `${CATS.length} catégories, un vote par catégorie. Ça prend moins d’une minute.`}</p>
     <div class="prog in" style="--i:2">
       ${segs(CATS.length, done - 1)}
-      <p>${done} / ${CATS.length} vote${done > 1 ? 's' : ''}</p>
+      <div class="prog-row"><p>${done} / ${CATS.length} vote${done > 1 ? 's' : ''}</p>${CATS.some((c) => canSee(c.id)) ? `<a class="toplink" href="#resultats">Résultats ${ICON.next}</a>` : ''}</div>
     </div>
   </section>
   <ol class="wrap cats">
@@ -216,7 +216,7 @@ function viewHub() {
 function viewCategory(c) {
   const list = listOf(c), n = list.length, m = st.mine[c.id] && c.byId.get(st.mine[c.id]);
   return `<section class="wrap intro">
-    <a class="back" href="#">${ICON.prev} Catégories</a>
+    <div class="backrow"><a class="back" href="#">${ICON.prev} Catégories</a>${CATS.some((x) => canSee(x.id)) ? `<a class="toplink" href="#resultats">Résultats ${ICON.next}</a>` : ''}</div>
     <p class="step in">Catégorie ${c.ci + 1} sur ${CATS.length}</p>
     <h1 class="in" style="--i:1" tabindex="-1">${esc(c.title)}</h1>
     <p class="in" style="--i:2">${esc(c.lead)} Swipe pour découvrir les ${n} ${esc(c.plural)}, puis vote.</p>
@@ -422,7 +422,6 @@ function tween(el, to, suffix) {
 
 function update(first = false) {
   ensureWatch();
-  $('#toplink').hidden = !CATS.some((c) => canSee(c.id)) || /^(results|locked)$/.test(app.dataset.v);
 
   const bn = $('#banner');
   const msg = st.mode === 'error' ? st.error : !AWARD.open ? AWARD.closedMessage : '';

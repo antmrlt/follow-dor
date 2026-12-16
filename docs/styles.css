@@ -40,10 +40,14 @@ main[data-v=category] .rail{flex:1 0 auto}
 /* ----- header ----- */
 .top{display:flex;align-items:center;justify-content:flex-end;gap:1rem;padding-top:max(.75rem, env(safe-area-inset-top,0px));padding-bottom:.5rem}
 .brand{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;text-decoration:none;font-family:var(--disp);font-weight:800;font-size:clamp(.9375rem, 4.4vw, 1.125rem);white-space:nowrap}
-.top:has(#toplink[hidden]){display:none}
-.top:has(#toplink[hidden]) ~ main .intro{padding-top:max(1.75rem, calc(env(safe-area-inset-top,0px) + 1rem))}
-.top:has(#toplink[hidden]) ~ main .hero{padding-top:max(.75rem, calc(env(safe-area-inset-top,0px) + .5rem))}
-.toplink{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 .875rem;border-radius:999px;background:var(--soft);font-weight:700;text-decoration:none;font-size:.9375rem}
+main .intro{padding-top:max(1.75rem, calc(env(safe-area-inset-top,0px) + 1rem))}
+main .hero{padding-top:max(.75rem, calc(env(safe-area-inset-top,0px) + .5rem))}
+.backrow{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:-.5rem}
+.intro .backrow .back{margin-top:0}
+.intro .prog-row p{margin-top:0}
+.prog-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:44px}
+.toplink svg{width:1em;height:1em}
+.toplink{flex:none;gap:.375rem;display:inline-flex;align-items:center;min-height:44px;padding:0 .875rem;border-radius:999px;background:var(--soft);font-weight:700;text-decoration:none;font-size:.9375rem}
 .banner{margin-block:.25rem .5rem}
 .banner span{display:block;padding:.625rem .875rem;border-radius:14px;background:var(--soft);font-size:.875rem;color:var(--mute)}
 
