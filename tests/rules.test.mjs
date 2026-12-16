@@ -43,16 +43,16 @@ await t('alice ne peut pas revoter dans agences', assertFails(vote(alice, 'agenc
 await t('alice ne peut pas revoter via un autre compteur', assertSucceeds(setDoc(shard(alice, 'agences', '5'), zeros('agences'))).then(() => assertFails(vote(alice, 'agences', 'alice', 'six-doigts', '5'))));
 await t('alice ne peut pas modifier son vote', assertFails(updateDoc(ballot(alice, 'agences', 'alice'), { a: 'six-doigts' })));
 await t('alice ne peut pas supprimer son vote', assertFails(deleteDoc(ballot(alice, 'agences', 'alice'))));
-await t('bob ne peut pas voter au nom de quelqu’un', assertFails(vote(bob, 'agences', 'carol', 'echo')));
+await t('bob ne peut pas voter au nom de quelqu’un', assertFails(vote(bob, 'agences', 'carol', 'maison-bluff')));
 await t('bob : nommé d’une autre catégorie refusé', assertFails(vote(bob, 'agences', 'bob', 'afkevin')));
-await t('bob : incrément sur le compteur d’une autre catégorie refusé', assertFails(vote(bob, 'agences', 'bob', 'echo', '3', { shardCat: 'guests', inc: 'gala' })));
-await t('bob : incrément seul sans vote refusé', assertFails(updateDoc(shard(bob, 'agences', '3'), { echo: increment(1) })));
-await t('bob : +2 refusé', assertFails(vote(bob, 'agences', 'bob', 'echo', '3', { by: 2 })));
-await t('bob : vote sans incrément refusé', assertFails(setDoc(ballot(bob, 'agences', 'bob'), { a: 'echo', s: '3', t: serverTimestamp() })));
-await t('bob : incrément sur un autre nommé refusé', assertFails(vote(bob, 'agences', 'bob', 'echo', '3', { inc: 'sous-influence' })));
+await t('bob : incrément sur le compteur d’une autre catégorie refusé', assertFails(vote(bob, 'agences', 'bob', 'maison-bluff', '3', { shardCat: 'guests', inc: 'gala' })));
+await t('bob : incrément seul sans vote refusé', assertFails(updateDoc(shard(bob, 'agences', '3'), { 'maison-bluff': increment(1) })));
+await t('bob : +2 refusé', assertFails(vote(bob, 'agences', 'bob', 'maison-bluff', '3', { by: 2 })));
+await t('bob : vote sans incrément refusé', assertFails(setDoc(ballot(bob, 'agences', 'bob'), { a: 'maison-bluff', s: '3', t: serverTimestamp() })));
+await t('bob : incrément sur un autre nommé refusé', assertFails(vote(bob, 'agences', 'bob', 'maison-bluff', '3', { inc: 'sous-influence' })));
 await t('bob : nommé inconnu refusé', assertFails(vote(bob, 'agences', 'bob', 'fake')));
-await t('bob : champ en trop refusé', assertFails(vote(bob, 'agences', 'bob', 'echo', '3', { extra: { hack: 1 } })));
-await t('bob : vote valide (agences : echo)', assertSucceeds(vote(bob, 'agences', 'bob', 'echo')));
+await t('bob : champ en trop refusé', assertFails(vote(bob, 'agences', 'bob', 'maison-bluff', '3', { extra: { hack: 1 } })));
+await t('bob : vote valide (agences : maison-bluff)', assertSucceeds(vote(bob, 'agences', 'bob', 'maison-bluff')));
 await t('bob : vote valide (guests : gala)', assertSucceeds(vote(bob, 'guests', 'bob', 'gala')));
 
 // Lectures
@@ -68,7 +68,7 @@ await env.withSecurityRulesDisabled(async (ctx) => {
   const a = (await getDoc(shard(db, 'agences', '3'))).data();
   const g = (await getDoc(shard(db, 'guests', '3'))).data();
   const i = (await getDoc(shard(db, 'influenceurs', '3'))).data();
-  const ok = a['sous-influence'] === 1 && a.echo === 1 && a['six-doigts'] === 0 && g.gala === 2 && i.afkevin === 1;
+  const ok = a['sous-influence'] === 1 && a['maison-bluff'] === 1 && a['six-doigts'] === 0 && g.gala === 2 && i.afkevin === 1;
   ok ? pass++ : fail++;
   console.log(ok ? 'ok  ' : 'FAIL', 'compteurs finaux', JSON.stringify({ agences: a, influenceurs: i, guests: g }));
 });

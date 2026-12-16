@@ -15,14 +15,14 @@ service cloud.firestore {
 
     function nominees() {
       return {
-      'agences': ['sous-influence', 'six-doigts', 'flopify', 'la-niche', 'echo'],
+      'agences': ['sous-influence', 'six-doigts', 'flopify', 'la-niche', 'maison-bluff'],
       'influenceurs': ['afkevin', 'gerard', 'odette', 'leo', 'mo-plafond', 'sacha', 'dede', 'franck', 'lucien'],
       'guests': ['maitre-geoff', 'florian', 'gala', 'mathilde', 'lena', 'lea', 'felipe', 'enora']
       };
     }
     function zeros() {
       return {
-      'agences': {'sous-influence': 0, 'six-doigts': 0, 'flopify': 0, 'la-niche': 0, 'echo': 0},
+      'agences': {'sous-influence': 0, 'six-doigts': 0, 'flopify': 0, 'la-niche': 0, 'maison-bluff': 0},
       'influenceurs': {'afkevin': 0, 'gerard': 0, 'odette': 0, 'leo': 0, 'mo-plafond': 0, 'sacha': 0, 'dede': 0, 'franck': 0, 'lucien': 0},
       'guests': {'maitre-geoff': 0, 'florian': 0, 'gala': 0, 'mathilde': 0, 'lena': 0, 'lea': 0, 'felipe': 0, 'enora': 0}
       };

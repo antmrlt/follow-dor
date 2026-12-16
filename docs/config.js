@@ -69,9 +69,9 @@ export const CATEGORIES = [
       { id: "la-niche", name: "La Niche", color: "#161616", photo: "assets/la-niche/logo.svg", tag: "Too niche to ignore",
         desc: "Agence de talents IA. À La Niche, une idée fixe devient un personnage : un nom, une façon de parler, de petites manies. Puis une question : qu’est-ce qu’il ferait de ce produit ? Les meilleurs dans leur domaine. Souvent les seuls.",
         url: "https://laniche.pierrelepottier.chatgpt.site/", stats: [["4", "talents"], ["13", "partenariats"], ["100 %", "IA"]] },
-      { id: "echo", name: "Echo", color: "#6a2bd4", photo: null, tag: "Musique, culture et entertainment",
-        desc: "Echo lance des sons et des projets culturels grâce aux artistes et créateurs qui font les tendances.",
-        url: "https://example.com", stats: [["200+", "artistes"], ["1,2 Md", "streams"], ["2018", "création"]] }
+      { id: "maison-bluff", name: "Maison Bluff", color: "#4b1b33", photo: "assets/maison-bluff/logo.webp", tag: "Infos à venir",
+        desc: "Présentation de l’agence bientôt disponible.",
+        url: null, stats: [] }
     ]
   },
   {
