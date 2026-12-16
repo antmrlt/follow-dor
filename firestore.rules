@@ -15,16 +15,16 @@ service cloud.firestore {
 
     function nominees() {
       return {
-      'agences': ['sous-influence', 'six-doigts', 'orbit', 'mosaic', 'echo'],
-      'influenceurs': ['afkevin', 'gerard', 'odette', 'leo', 'mo-plafond'],
-      'guests': ['jade', 'noah', 'zoe', 'hugo', 'nora', 'maitre-geoff', 'florian', 'gala']
+      'agences': ['sous-influence', 'six-doigts', 'flopify', 'la-niche', 'echo'],
+      'influenceurs': ['afkevin', 'gerard', 'odette', 'leo', 'mo-plafond', 'sacha', 'dede', 'franck', 'lucien'],
+      'guests': ['maitre-geoff', 'florian', 'gala', 'mathilde', 'lena', 'lea', 'felipe', 'enora']
       };
     }
     function zeros() {
       return {
-      'agences': {'sous-influence': 0, 'six-doigts': 0, 'orbit': 0, 'mosaic': 0, 'echo': 0},
-      'influenceurs': {'afkevin': 0, 'gerard': 0, 'odette': 0, 'leo': 0, 'mo-plafond': 0},
-      'guests': {'jade': 0, 'noah': 0, 'zoe': 0, 'hugo': 0, 'nora': 0, 'maitre-geoff': 0, 'florian': 0, 'gala': 0}
+      'agences': {'sous-influence': 0, 'six-doigts': 0, 'flopify': 0, 'la-niche': 0, 'echo': 0},
+      'influenceurs': {'afkevin': 0, 'gerard': 0, 'odette': 0, 'leo': 0, 'mo-plafond': 0, 'sacha': 0, 'dede': 0, 'franck': 0, 'lucien': 0},
+      'guests': {'maitre-geoff': 0, 'florian': 0, 'gala': 0, 'mathilde': 0, 'lena': 0, 'lea': 0, 'felipe': 0, 'enora': 0}
       };
     }
     function shards() { return ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']; }
