@@ -71,7 +71,7 @@ main[data-v=category] .rail{flex:1 0 auto}
 .rail::-webkit-scrollbar{display:none}
 .rail::after{content:"";flex:0 0 1px}
 @media (min-width:40rem){.rail{padding-inline:max(var(--gl), calc((100vw - 40rem)/2 + 1.25rem));scroll-padding-inline:max(var(--gl), calc((100vw - 40rem)/2 + 1.25rem))}}
-.card{flex:0 0 min(82%, 21.5rem);scroll-snap-align:start;scroll-snap-stop:always;background:var(--c);color:#fff;border-radius:28px;padding:1rem 1.125rem 1.25rem;display:flex;flex-direction:column;gap:.75rem;min-height:24rem;max-height:46rem;position:relative;transition:transform .45s var(--ease)}
+.card{flex:0 0 min(82%, 21.5rem);scroll-snap-align:start;scroll-snap-stop:always;background:var(--c);color:#fff;border-radius:28px;padding:1rem 1.125rem 1.25rem;display:flex;flex-direction:column;gap:.75rem;min-height:32rem;max-height:46rem;position:relative;transition:transform .45s var(--ease)}
 .card.dim{transform:scale(.95)}
 .segs{display:flex;gap:4px}
 .segs i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.45)}
@@ -226,7 +226,7 @@ dialog.fallback{background:rgba(0,0,0,.55)}
 }
 
 /* ----- very small screens / landscape ----- */
-@media (max-height:44rem){.card{min-height:20rem}.card .logo{width:5rem;font-size:2.25rem;margin-top:0}.intro{padding-bottom:.75rem}.intro p{font-size:.9375rem}}
+@media (max-height:44rem){.card{min-height:30rem}.card .logo{width:5rem;font-size:2.25rem;margin-top:0}.intro{padding-bottom:.75rem}.intro p{font-size:.9375rem}}
 @media (max-width:21rem){.card{flex-basis:88%}.btn{padding-inline:1rem}}
-@media (max-height:30rem) and (orientation:landscape){.card{min-height:0;max-height:none}.card .logo{width:4.5rem;font-size:2rem}.hero{min-height:0}.hero .logo{width:5rem;font-size:2.25rem}}
+@media (max-height:30rem) and (orientation:landscape){.card{min-height:26rem;max-height:none}.card .logo{width:4.5rem;font-size:2rem}.hero{min-height:0}.hero .logo{width:5rem;font-size:2.25rem}}
 @media (forced-colors:active){.card,.hero{border:2px solid CanvasText}.poll .bar i{background:Highlight}.segs i.on{background:CanvasText}}
