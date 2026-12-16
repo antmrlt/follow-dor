@@ -204,7 +204,7 @@ function viewHub() {
       return `<li class="in" style="--i:${i + 3}"><a class="cat ${m ? 'is-done' : ''}" href="#${c.id}" style="--c:${esc(c.color)}">
         <span class="cat-top"><span class="cat-num">Catégorie ${i + 1}</span>${m ? `<span class="pill light">${ICON.tick} Voté</span>` : ''}</span>
         <h2>${esc(c.title)}</h2>
-        <span class="faces" aria-hidden="true">${listOf(c).map((n) => `<span style="--c:${esc(n.color)}">${n.photo ? `<img src="${esc(thumb(n))}" alt="">` : esc(n.name.charAt(0))}</span>`).join('')}</span>
+        <span class="faces" aria-hidden="true">${listOf(c).slice(0, c.nominees.length > 6 ? 5 : 6).map((n) => `<span style="--c:${esc(n.color)}">${n.photo ? `<img src="${esc(thumb(n))}" alt="">` : esc(n.name.charAt(0))}</span>`).join('')}${c.nominees.length > 6 ? `<span class="more">+${c.nominees.length - 5}</span>` : ''}</span>
         <span class="cat-foot"><span>${m ? `Ton vote : <b>${esc(m.name)}</b>` : `${c.nominees.length} ${esc(c.plural)} en lice`}</span>${ICON.next}</span>
       </a></li>`;
     }).join('')}
