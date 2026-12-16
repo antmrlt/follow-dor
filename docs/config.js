@@ -16,6 +16,10 @@ export const FIREBASE = {
   appId: "1:2428670365:web:f752fbd904dfaf2b121f74"
 };
 
+// Anti-triche : clé reCAPTCHA Enterprise utilisée par Firebase App Check
+// (invisible pour les votants). Publique elle aussi. "" = désactivé.
+export const APP_CHECK_KEY = "6LdQSUkuAAAAAD9w68rCY5kdQ_QtZN2PEK24NPtE";
+
 // 2) L'événement
 export const AWARD = {
   name: "Les Follow d’Or",

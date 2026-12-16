@@ -1,4 +1,4 @@
-import { FIREBASE, AWARD, CATEGORIES } from './config.js';
+import { FIREBASE, APP_CHECK_KEY, AWARD, CATEGORIES } from './config.js';
 
 /* ================= helpers ================= */
 const $ = (s, r = document) => r.querySelector(s);
@@ -89,13 +89,17 @@ function firebaseBackend() {
   const zeros = (cid) => Object.fromEntries(catById.get(cid).nominees.map((n) => [n.id, 0]));
   return {
     async init() {
-      const [appMod, authMod, fsMod] = await Promise.all([
+      const [appMod, authMod, fsMod, acMod] = await Promise.all([
         import(`${base}/firebase-app.js`),
         import(`${base}/firebase-auth.js`),
-        import(`${base}/firebase-firestore.js`)
+        import(`${base}/firebase-firestore.js`),
+        APP_CHECK_KEY ? import(`${base}/firebase-app-check.js`) : null
       ]);
       fs = fsMod;
       const app = appMod.initializeApp(FIREBASE);
+      // App Check (reCAPTCHA invisible) : seules les requêtes venant du vrai site,
+      // dans un vrai navigateur, sont acceptées par Firestore. Bloque les scripts de triche.
+      if (acMod) acMod.initializeAppCheck(app, { provider: new acMod.ReCaptchaEnterpriseProvider(APP_CHECK_KEY), isTokenAutoRefreshEnabled: true });
       auth = authMod.getAuth(app);
       db = fs.getFirestore(app);
       if (!auth.currentUser) {
