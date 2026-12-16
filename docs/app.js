@@ -276,9 +276,8 @@ function viewResults(c, fresh) {
   else if (nx) after = `<div class="dock next-dock"><a class="btn solid big" href="#${nx.id}" style="--c:${esc(nx.color)}"><span class="nx-lab">Catégorie suivante</span><span class="nx-t">${esc(nx.title)} ${ICON.next}</span></a><p class="hint">${left} catégorie${left > 1 ? 's' : ''} restante${left > 1 ? 's' : ''}</p></div>`;
   else after = `<div class="next done"><p><b>Tu as voté dans les ${CATS.length} catégories.</b> Merci ! Les classements continuent de bouger en direct.</p></div>`;
   return `<section class="wrap rhead">
-    <a class="back" href="#">${ICON.prev} Accueil</a>
+    <div class="backrow"><a class="back" href="#">${ICON.prev} Accueil</a><span class="grand" data-grand-l title="Votes au total"><span class="live" aria-hidden="true"></span><b data-grand>${fmt.format(grand())}</b></span></div>
     <h1 class="in" tabindex="-1">${AWARD.open ? 'Résultats en direct' : 'Résultats'}</h1>
-    <div class="counter in"><span class="live" aria-hidden="true"></span><b data-grand>${fmt.format(grand())}</b><span data-grand-l>${grand() > 1 ? 'votes' : 'vote'} au total</span></div>
     ${tabs(c)}
     ${fresh ? `<p class="thanks in" style="--i:1">${ICON.tick}<span>Vote enregistré pour <b>${esc(c.byId.get(st.mine[c.id]).name)}</b></span></p>` : ''}
     <div class="rsub in" style="--i:1"><h2>${esc(c.title)}</h2><p data-total>${plural(total(c.id), 'vote', 'votes')}</p></div>
@@ -298,9 +297,8 @@ function viewResults(c, fresh) {
 
 function viewLocked(c) {
   return `<section class="wrap rhead">
-    <a class="back" href="#">${ICON.prev} Accueil</a>
+    <div class="backrow"><a class="back" href="#">${ICON.prev} Accueil</a><span class="grand" data-grand-l title="Votes au total"><span class="live" aria-hidden="true"></span><b data-grand>${fmt.format(grand())}</b></span></div>
     <h1 tabindex="-1">Résultats</h1>
-    <div class="counter in"><span class="live" aria-hidden="true"></span><b data-grand>${fmt.format(grand())}</b><span data-grand-l>${grand() > 1 ? 'votes' : 'vote'} au total</span></div>
     ${tabs(c)}
     <div class="rsub"><h2>${esc(c.title)}</h2></div>
     <div class="lock"><p>${ICON.lock} Vote dans cette catégorie pour voir son classement en direct.</p></div>
@@ -441,7 +439,7 @@ function update(first = false) {
 
   const g = grand();
   $$('[data-grand]').forEach((e) => tween(e, g, ''));
-  $$('[data-grand-l]').forEach((e) => { e.textContent = `${g > 1 ? 'votes' : 'vote'} au total`; });
+  $$('[data-grand-l]').forEach((e) => { e.setAttribute('aria-label', `${fmt.format(g)} ${g > 1 ? 'votes' : 'vote'} au total`); });
   const poll = $('#poll');
   if (!poll) return;
   const c = catById.get(poll.dataset.cat), counts = st.counts[c.id], tot = total(c.id);
