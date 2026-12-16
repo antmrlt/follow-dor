@@ -77,7 +77,7 @@ export const CATEGORIES = [
     color: "#d6124a",
     label: "Influenceur",
     plural: "influenceurs",
-    linkLabel: "Voir le profil",
+    linkLabel: null,          // null = pas de bouton vers un site ou un profil
     round: true,
     nominees: [
       { id: "afkevin", name: "AFKevin", agency: "Sous Influence", color: "#c2185b",
@@ -108,7 +108,7 @@ export const CATEGORIES = [
     color: "#6a2bd4",
     label: "Guest",
     plural: "guests",
-    linkLabel: "Voir le profil",
+    linkLabel: null,          // null = pas de bouton vers un site ou un profil
     round: true,
     nominees: [
       { id: "jade", name: "Jade", color: "#be123c", photo: null, tag: "Humour et sketchs",

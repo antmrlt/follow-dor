@@ -259,7 +259,7 @@ function viewNominee(c, x) {
       <p class="tag in" style="--i:2">${esc(x.tag)}</p>
       <p class="desc in" style="--i:3">${esc(x.desc)}</p>
       ${x.stats && x.stats.length ? `<ul class="chips in" style="--i:4" aria-label="Chiffres clés">${x.stats.map((s) => `<li><b>${esc(s[0])}</b> ${esc(s[1])}</li>`).join('')}</ul>` : ''}
-      <a class="btn ghost site" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">${esc(c.linkLabel)} ${ICON.ext}<span class="sr">(s’ouvre dans un nouvel onglet)</span></a>
+      ${c.linkLabel && x.url ? `<a class="btn ghost site" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">${esc(c.linkLabel)} ${ICON.ext}<span class="sr">(s’ouvre dans un nouvel onglet)</span></a>` : ''}
       <nav class="pn" aria-label="Autres ${esc(c.plural)}"><a href="#${c.id}/${esc(p.id)}">${ICON.prev} ${esc(p.name)}</a><a href="#${c.id}/${esc(nx.id)}">${esc(nx.name)} ${ICON.next}</a></nav>
       <div class="dock">
         <button type="button" class="btn solid big" data-vote="${esc(x.id)}" data-cat="${c.id}">${esc(voteLabel(c, x))}</button>
