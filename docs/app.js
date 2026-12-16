@@ -197,11 +197,11 @@ function viewHub() {
   <ol class="wrap cats">
     ${CATS.map((c, i) => {
       const m = st.mine[c.id] && c.byId.get(st.mine[c.id]);
-      return `<li class="in" style="--i:${i + 3}"><a class="cat ${m ? 'is-done' : ''}" href="${m ? `#resultats/${c.id}` : `#${c.id}`}" style="--c:${esc(c.color)}">
+      return `<li class="in" style="--i:${i + 3}"><a class="cat ${m ? 'is-done' : ''}" href="#${c.id}" style="--c:${esc(c.color)}">
         <span class="cat-top"><span class="cat-num">Catégorie ${i + 1}</span>${m ? `<span class="pill light">${ICON.tick} Voté</span>` : ''}</span>
         <h2>${esc(c.title)}</h2>
         <span class="faces" aria-hidden="true">${listOf(c).map((n) => `<span style="--c:${esc(n.color)}">${n.photo ? `<img src="${esc(thumb(n))}" alt="">` : esc(n.name.charAt(0))}</span>`).join('')}</span>
-        <span class="cat-foot"><span>${m ? `Ton vote : <b>${esc(m.name)}</b> · voir les résultats` : `${c.nominees.length} ${esc(c.plural)} en lice`}</span>${ICON.next}</span>
+        <span class="cat-foot"><span>${m ? `Ton vote : <b>${esc(m.name)}</b>` : `${c.nominees.length} ${esc(c.plural)} en lice`}</span>${ICON.next}</span>
       </a></li>`;
     }).join('')}
   </ol>
@@ -281,6 +281,7 @@ function viewResults(c, fresh) {
   else if (nx) after = `<div class="dock next-dock"><a class="btn solid big" href="#${nx.id}" style="--c:${esc(nx.color)}"><span class="nx-lab">Catégorie suivante</span><span class="nx-t">${esc(nx.title)} ${ICON.next}</span></a><p class="hint">${left} catégorie${left > 1 ? 's' : ''} restante${left > 1 ? 's' : ''}</p></div>`;
   else after = `<div class="next done"><p><b>Tu as voté dans les ${CATS.length} catégories.</b> Merci ! Les classements continuent de bouger en direct.</p></div>`;
   return `<section class="wrap rhead">
+    <a class="back" href="#">${ICON.prev} Accueil</a>
     <h1 class="in" tabindex="-1">${AWARD.open ? 'Résultats en direct' : 'Résultats'}</h1>
     ${tabs(c)}
     ${fresh ? `<p class="thanks in" style="--i:1">${ICON.tick}<span>Vote enregistré pour <b>${esc(c.byId.get(st.mine[c.id]).name)}</b></span></p>` : ''}
@@ -301,6 +302,7 @@ function viewResults(c, fresh) {
 
 function viewLocked(c) {
   return `<section class="wrap rhead">
+    <a class="back" href="#">${ICON.prev} Accueil</a>
     <h1 tabindex="-1">Résultats</h1>
     ${tabs(c)}
     <div class="rsub"><h2>${esc(c.title)}</h2></div>
