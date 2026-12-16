@@ -72,7 +72,10 @@ const listOf = (c) => orders[c.id].map((id) => c.byId.get(id));
 
 /* ================= backend ================= */
 const SHARDS = 10;
-const hasFirebase = !!(FIREBASE && FIREBASE.apiKey && FIREBASE.projectId);
+// En local (localhost), on reste en démo pour ne pas voter dans la vraie base ;
+// ajoute ?prod à l'adresse pour tester en local avec Firebase.
+const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !/[?&]prod\b/.test(location.search);
+const hasFirebase = !isLocal && !!(FIREBASE && FIREBASE.apiKey && FIREBASE.projectId);
 let backend = null;
 const watched = new Set();
 
