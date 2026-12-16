@@ -97,12 +97,7 @@ export const CATEGORIES = [
         photo: "assets/influenceurs/mo-plafond.jpg", face: "assets/influenceurs/mo-plafond-face.jpg", focus: "44% 20%",
         tag: "Streetball et basket",
         desc: "Meneur de streetball de 1,30 m qui filme le basket « à hauteur de sol ». Entre moves techniques, vannes et transmission aux jeunes, il montre le basket que personne ne voit. « Le plafond, c’est dans ta tête. »",
-        url: "https://example.com", stats: [["1,30 m", "meneur de jeu"], ["Bordeaux", "Bacalan"]] },
-      { id: "maitre-geoff", name: "Maître Geoff", color: "#1e3a8a",
-        photo: "assets/influenceurs/maitre-geoff.jpg", face: "assets/influenceurs/maitre-geoff-face.jpg", focus: "47% 20%",
-        tag: "Farces chics et flegme absolu",
-        desc: "Le gourou sérénité : un flegme à toute épreuve et des canulars invisibles. Il piège son équipe et ses invités en silence, sans jamais hausser le ton. « Respire. Je prépare quelque chose. »",
-        url: "https://example.com", stats: [["108K", "abonnés"], ["@MaitreGeoff", "pseudo"]] }
+        url: "https://example.com", stats: [["1,30 m", "meneur de jeu"], ["Bordeaux", "Bacalan"]] }
     ]
   },
   {
@@ -129,7 +124,12 @@ export const CATEGORIES = [
         url: "https://example.com", stats: [["480K", "abonnés"], ["LinkedIn", "réseau principal"]] },
       { id: "nora", name: "Nora", color: "#a21caf", photo: null, tag: "Danse et chorégraphies",
         desc: "Ses chorés deviennent des trends : Nora a enflammé la scène avec une performance live.",
-        url: "https://example.com", stats: [["2,7M", "abonnés"], ["TikTok", "réseau principal"]] }
+        url: "https://example.com", stats: [["2,7M", "abonnés"], ["TikTok", "réseau principal"]] },
+      { id: "maitre-geoff", name: "Maître Geoff", color: "#1e3a8a",
+        photo: "assets/influenceurs/maitre-geoff.jpg", face: "assets/influenceurs/maitre-geoff-face.jpg", focus: "47% 20%",
+        tag: "Farces chics et flegme absolu",
+        desc: "Le gourou sérénité : un flegme à toute épreuve et des canulars invisibles. Il piège son équipe et ses invités en silence, sans jamais hausser le ton. « Respire. Je prépare quelque chose. »",
+        url: "https://example.com", stats: [["108K", "abonnés"], ["@MaitreGeoff", "pseudo"]] }
     ]
   }
 ];
