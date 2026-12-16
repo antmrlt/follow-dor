@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les Follow d’Or · Vote</title>
+<meta name="description" content="Découvre les 5 agences d’influence nommées aux Follow d’Or et vote pour ta préférée. Résultats en direct.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e11" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Les Follow d’Or · Vote">
+<meta property="og:description" content="5 agences d’influence en lice. Un vote par personne. Résultats en direct.">
+<meta property="og:type" content="website">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Syne:wght@700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="modulepreload" href="config.js">
+</head>
+<body>
+<a class="skip" href="#app">Aller au contenu</a>
+
+<header class="top wrap">
+  <a class="brand" href="#" aria-label="Les Follow d’Or, accueil">
+    <span>Les Follow d’Or</span>
+  </a>
+  <a class="toplink" href="#resultats" id="toplink" hidden>Résultats</a>
+</header>
+
+<p class="banner wrap" id="banner" role="status" hidden></p>
+
+<main id="app" tabindex="-1">
+  <div class="wrap loading"><p>Chargement…</p></div>
+</main>
+
+<noscript><p class="wrap">Ce site a besoin de JavaScript pour fonctionner. Active-le dans les réglages de ton navigateur.</p></noscript>
+
+<dialog id="confirm" aria-labelledby="c-title" aria-describedby="c-desc">
+  <form method="dialog" class="sheet">
+    <p class="c-kicker">Confirmer ton vote</p>
+    <h2 id="c-title">Agence</h2>
+    <p id="c-desc">Tu ne peux voter qu’une seule fois. Ce choix est définitif.</p>
+    <p class="c-err" id="c-err" role="alert" hidden></p>
+    <div class="c-acts">
+      <button type="submit" class="btn ghost" value="cancel" id="c-cancel">Annuler</button>
+      <button type="button" class="btn solid" id="c-ok">Confirmer</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="sr" aria-live="polite" id="live"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
