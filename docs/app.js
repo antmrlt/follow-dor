@@ -194,9 +194,10 @@ function viewHub() {
     <p class="in" style="--i:1">${!nx && AWARD.open ? `Tu as voté dans les ${CATS.length} catégories. Les classements bougent en direct.` : `${CATS.length} catégories, un vote par catégorie. Ça prend moins d’une minute.`}</p>
     <div class="prog in" style="--i:2">
       ${segs(CATS.length, done - 1)}
-      <div class="prog-row"><p>${done} / ${CATS.length} vote${done > 1 ? 's' : ''}</p>${CATS.some((c) => canSee(c.id)) ? `<a class="toplink" href="#resultats">Résultats ${ICON.next}</a>` : ''}</div>
+      <p>${done} / ${CATS.length} vote${done > 1 ? 's' : ''}</p>
     </div>
   </section>
+  ${CATS.some((c) => canSee(c.id)) ? `<div class="wrap in" style="--i:3"><a class="resbar" href="#resultats"><span>Voir les résultats en direct</span>${ICON.next}</a></div>` : ''}
   <ol class="wrap cats">
     ${CATS.map((c, i) => {
       const m = st.mine[c.id] && c.byId.get(st.mine[c.id]);
@@ -299,7 +300,7 @@ function viewResults(c, fresh) {
       </li>`).join('')}
     </ol>
     ${after}
-    <p class="note" style="padding-top:1rem">${AWARD.open ? 'Le classement se met à jour tout seul à chaque nouveau vote.' : esc(AWARD.closedMessage)}</p>
+    <p class="note" style="padding-top:1rem">${AWARD.open ? 'Le classement se met à jour tout seul à chaque nouveau vote.' : esc(AWARD.closedMessage)} Glisse à gauche ou à droite pour changer de catégorie.</p>
   </div>`;
 }
 
@@ -329,6 +330,7 @@ function route() {
 }
 
 let firstRender = true;
+let swipeDir = 0; // 1 = vers la catégorie suivante, -1 = précédente (glissement dans les résultats)
 const lastCard = {};
 function render(keepFocus = false) {
   const r = route();
@@ -353,8 +355,13 @@ function render(keepFocus = false) {
     }
     firstRender = false;
   };
-  if (document.startViewTransition && !reduced() && !firstRender && !keepFocus) document.startViewTransition(swap);
+  const sd = swipeDir; swipeDir = 0;
+  if (document.startViewTransition && !reduced() && !firstRender && !keepFocus && !sd) document.startViewTransition(swap);
   else swap();
+  if (sd && !reduced()) {
+    app.dataset.slide = sd > 0 ? 'l' : 'r';
+    clearTimeout(render.t); render.t = setTimeout(() => { delete app.dataset.slide; }, 450);
+  }
 }
 
 /* ================= fit text ================= */
@@ -561,6 +568,45 @@ function burst(color) {
 
 /* ================= boot ================= */
 addEventListener('hashchange', () => { if (dlg.open) closeConfirm(); render(); });
+
+/* ================= résultats : glisser pour changer de catégorie ================= */
+(() => {
+  const PARTS = '.rsub, .thanks, .lock, .racts, #poll, .next-dock, .next, .note';
+  let x0 = 0, y0 = 0, dx = 0, mode = null, parts = [];
+  const on = () => /^(results|locked)$/.test(app.dataset.v);
+  const neighbor = (d) => CATS[CATS.indexOf(route().c) + d];
+  const move = (x, anim) => parts.forEach((el) => {
+    el.style.transition = anim ? 'transform .25s var(--ease), opacity .25s' : 'none';
+    el.style.transform = x ? `translateX(${x}px)` : '';
+    el.style.opacity = x ? String(Math.max(0.4, 1 - Math.abs(x) / innerWidth)) : '';
+  });
+  app.addEventListener('touchstart', (e) => {
+    mode = null; dx = 0;
+    if (!on() || e.touches.length > 1 || e.target.closest('.tabs')) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; mode = 'wait';
+  }, { passive: true });
+  app.addEventListener('touchmove', (e) => {
+    if (!mode || mode === 'v' || e.touches.length > 1) return;
+    const t = e.touches[0]; dx = t.clientX - x0; const dy = t.clientY - y0;
+    if (mode === 'wait') {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      mode = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'h' : 'v';
+      if (mode === 'v') return;
+      parts = $$(PARTS, app);
+    }
+    move(dx * (neighbor(dx < 0 ? 1 : -1) ? 0.6 : 0.15), false); // résistance au bout de la liste
+  }, { passive: true });
+  const end = () => {
+    if (mode !== 'h') { mode = null; return; }
+    mode = null;
+    const n = Math.abs(dx) > Math.min(80, innerWidth * 0.2) && neighbor(dx < 0 ? 1 : -1);
+    if (n) { swipeDir = dx < 0 ? 1 : -1; parts.forEach((el) => { el.style.transition = 'none'; }); location.hash = '#resultats/' + n.id; }
+    else move(0, true);
+    parts = [];
+  };
+  app.addEventListener('touchend', end);
+  app.addEventListener('touchcancel', end);
+})();
 render();
 
 (async () => {
