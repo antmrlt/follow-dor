@@ -1,51 +1,65 @@
 rules_version = '2';
 
 // Les Follow d'Or : règles de sécurité Firestore
-// - 1 vote par utilisateur (connexion anonyme = 1 vote par téléphone/navigateur)
+// FICHIER GÉNÉRÉ par tools/build-rules.mjs à partir de docs/config.js.
+// Ne modifie pas les listes à la main : change config.js puis lance « npm run rules ».
+//
+// - 1 vote par utilisateur et par catégorie (connexion anonyme = 1 vote par téléphone)
 // - un vote ne peut être ni modifié ni supprimé
 // - les compteurs ne peuvent augmenter que de +1, et seulement en même temps
 //   que la création du vote correspondant
 // - personne ne peut lire les votes des autres, seulement les totaux
-//
-// IMPORTANT : si tu changes les id des agences dans docs/config.js,
-// mets à jour agencies() et zeros() ci-dessous avec exactement les mêmes id.
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function agencies() { return ['nova', 'pulse', 'orbit', 'mosaic', 'echo']; }
-    function zeros() { return {'nova': 0, 'pulse': 0, 'orbit': 0, 'mosaic': 0, 'echo': 0}; }
+    function nominees() {
+      return {
+      'agences': ['nova', 'pulse', 'orbit', 'mosaic', 'echo'],
+      'influenceurs': ['maya', 'sacha', 'ines', 'tom', 'lina'],
+      'guests': ['jade', 'noah', 'zoe', 'hugo', 'nora']
+      };
+    }
+    function zeros() {
+      return {
+      'agences': {'nova': 0, 'pulse': 0, 'orbit': 0, 'mosaic': 0, 'echo': 0},
+      'influenceurs': {'maya': 0, 'sacha': 0, 'ines': 0, 'tom': 0, 'lina': 0},
+      'guests': {'jade': 0, 'noah': 0, 'zoe': 0, 'hugo': 0, 'nora': 0}
+      };
+    }
     function shards() { return ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']; }
 
     // Pour fermer les votes côté serveur, remplace true par false puis publie.
     function votingOpen() { return true; }
 
     function signedIn() { return request.auth != null; }
-    function shardPath(s) { return /databases/$(database)/documents/counts/$(s); }
-    function votePath(uid) { return /databases/$(database)/documents/votes/$(uid); }
+    function shardPath(cat, s) { return /databases/$(database)/documents/counts/$(cat)/shards/$(s); }
+    function ballotPath(cat, uid) { return /databases/$(database)/documents/votes/$(cat)/ballots/$(uid); }
 
-    match /votes/{uid} {
+    match /votes/{cat}/ballots/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow create: if votingOpen()
+        && cat in nominees()
         && signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['a', 's', 't'])
-        && request.resource.data.a in agencies()
+        && request.resource.data.a in nominees()[cat]
         && request.resource.data.s in shards()
         && request.resource.data.t == request.time
-        && getAfter(shardPath(request.resource.data.s)).data[request.resource.data.a]
-           == get(shardPath(request.resource.data.s)).data[request.resource.data.a] + 1;
+        && getAfter(shardPath(cat, request.resource.data.s)).data[request.resource.data.a]
+           == get(shardPath(cat, request.resource.data.s)).data[request.resource.data.a] + 1;
       allow list, update, delete: if false;
     }
 
-    match /counts/{s} {
+    match /counts/{cat}/shards/{s} {
       allow read: if true;
-      allow create: if s in shards() && request.resource.data == zeros();
+      allow create: if cat in nominees() && s in shards() && request.resource.data == zeros()[cat];
       allow update: if votingOpen()
+        && cat in nominees()
         && signedIn()
-        && !exists(votePath(request.auth.uid))
-        && existsAfter(votePath(request.auth.uid))
-        && getAfter(votePath(request.auth.uid)).data.s == s
-        && oneMore(getAfter(votePath(request.auth.uid)).data.a);
+        && !exists(ballotPath(cat, request.auth.uid))
+        && existsAfter(ballotPath(cat, request.auth.uid))
+        && getAfter(ballotPath(cat, request.auth.uid)).data.s == s
+        && oneMore(getAfter(ballotPath(cat, request.auth.uid)).data.a);
       allow delete: if false;
     }
 

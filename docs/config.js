@@ -1,12 +1,12 @@
 // =====================================================================
 //  Les Follow d'Or : réglages du site
-//  C'est le seul fichier à modifier pour changer les textes, les agences
+//  C'est le seul fichier à modifier pour changer les textes, les nommés
 //  et brancher Firebase. Tout le reste s'adapte automatiquement.
 // =====================================================================
 
 // 1) Firebase : colle ici la configuration de ton application web
 //    (Console Firebase > Paramètres du projet > Vos applications > Config).
-//    Tant que apiKey est vide, le site tourne en MODE DÉMO : les votes
+//    Tant que apiKey est vide, le site tourne en mode démo : les votes
 //    restent sur le téléphone et ne sont partagés avec personne.
 export const FIREBASE = {
   apiKey: "",
@@ -18,56 +18,103 @@ export const FIREBASE = {
 // 2) L'événement
 export const AWARD = {
   name: "Les Follow d’Or",
-  category: "Meilleure agence d’influence",
   open: true,                 // false = votes clos, les résultats deviennent visibles par tous
-  resultsBeforeVote: false,   // true = on peut voir les résultats sans avoir voté
-  shuffle: true,              // ordre des agences mélangé pour chaque visiteur (évite d'avantager la 1re)
+  resultsBeforeVote: false,   // true = on peut voir les résultats d'une catégorie sans y avoir voté
+  shuffle: true,              // ordre des nommés mélangé pour chaque visiteur (évite d'avantager le 1er)
   closedMessage: "Les votes sont clos. Merci pour ta participation !"
 };
 
-// 3) Les agences
-//    - id : lettres minuscules sans espace ni accent. ATTENTION : la même
-//      liste d'id doit figurer dans firestore.rules (voir le README).
+// 3) Les catégories et leurs nommés
+//    - id (catégorie et nommé) : lettres minuscules, chiffres ou tirets, sans accent.
+//      ATTENTION : après tout changement d'id, régénère firestore.rules
+//      (voir le README, « Modifier les nommés »).
 //    - color : couleur de fond de la carte. Garde une couleur assez foncée
 //      pour que le texte blanc reste lisible (contraste 4.5:1 minimum).
-//    - logo : chemin d'une image, par ex. "assets/logos/nova.svg" (SVG ou PNG
-//      sur fond transparent idéalement). null = initiale en placeholder.
-//    - url : site de l'agence (https://...).
-//    Contenu provisoire : remplace les textes et chiffres ci-dessous.
-export const AGENCIES = [
+//    - photo : chemin d'une image, par ex. "assets/photos/nova.png".
+//      null = initiale en placeholder. Logos : fond transparent idéalement ;
+//      photos de personnes : carrées, cadrées sur le visage.
+//    - url : site ou profil (https://...).
+//    Contenu provisoire : remplace les noms, textes, chiffres et liens.
+export const CATEGORIES = [
   {
-    id: "nova", name: "Nova", color: "#d6124a", logo: null,
-    tag: "Lifestyle, mode et beauté",
-    desc: "Nova accompagne les marques premium avec des créateurs triés sur le volet et des campagnes pensées pour Instagram et TikTok.",
-    url: "https://example.com",
-    stats: [["120+", "créateurs"], ["8", "pays"], ["2016", "création"]]
+    id: "agences",
+    title: "Meilleure agence",
+    lead: "L’agence d’influence qui a marqué l’année.",
+    color: "#2443d6",
+    label: "Agence",          // affiché sur les cartes : « Agence 1 sur 5 »
+    plural: "agences",        // « 5 agences en lice »
+    linkLabel: "Visiter le site",
+    round: false,             // false = logo, true = photo ronde
+    nominees: [
+      { id: "nova", name: "Nova", color: "#d6124a", photo: null, tag: "Lifestyle, mode et beauté",
+        desc: "Nova accompagne les marques premium avec des créateurs triés sur le volet et des campagnes pensées pour Instagram et TikTok.",
+        url: "https://example.com", stats: [["120+", "créateurs"], ["8", "pays"], ["2016", "création"]] },
+      { id: "pulse", name: "Pulse", color: "#2443d6", photo: null, tag: "Gaming, tech et streaming",
+        desc: "Pulse connecte les marques aux communautés gaming : lives Twitch, intégrations YouTube et événements esport.",
+        url: "https://example.com", stats: [["85", "streamers"], ["40M", "vues par mois"], ["2019", "création"]] },
+      { id: "orbit", name: "Orbit", color: "#b93d0a", photo: null, tag: "Voyage, food et expériences",
+        desc: "Orbit raconte des destinations et des tables avec des créateurs qui voyagent, en vidéo courte comme en format long.",
+        url: "https://example.com", stats: [["60", "créateurs"], ["25", "pays"], ["2017", "création"]] },
+      { id: "mosaic", name: "Mosaic", color: "#0b766f", photo: null, tag: "Sport, santé et bien-être",
+        desc: "Mosaic fait travailler athlètes, coachs et créateurs santé sur des campagnes engagées, mesurées de bout en bout.",
+        url: "https://example.com", stats: [["150+", "talents"], ["12", "sports"], ["2015", "création"]] },
+      { id: "echo", name: "Echo", color: "#6a2bd4", photo: null, tag: "Musique, culture et entertainment",
+        desc: "Echo lance des sons et des projets culturels grâce aux artistes et créateurs qui font les tendances.",
+        url: "https://example.com", stats: [["200+", "artistes"], ["1,2 Md", "streams"], ["2018", "création"]] }
+    ]
   },
   {
-    id: "pulse", name: "Pulse", color: "#2443d6", logo: null,
-    tag: "Gaming, tech et streaming",
-    desc: "Pulse connecte les marques aux communautés gaming : lives Twitch, intégrations YouTube et événements esport.",
-    url: "https://example.com",
-    stats: [["85", "streamers"], ["40M", "vues par mois"], ["2019", "création"]]
+    id: "influenceurs",
+    title: "Influenceur préféré",
+    lead: "Le créateur ou la créatrice qui t’a le plus inspiré.",
+    color: "#d6124a",
+    label: "Influenceur",
+    plural: "influenceurs",
+    linkLabel: "Voir le profil",
+    round: true,
+    nominees: [
+      { id: "maya", name: "Maya", color: "#c2185b", photo: null, tag: "Mode et lifestyle",
+        desc: "Looks du quotidien, coulisses de shootings et bonnes adresses : Maya partage son univers avec humour et sincérité.",
+        url: "https://example.com", stats: [["1,2M", "abonnés"], ["Instagram", "réseau principal"]] },
+      { id: "sacha", name: "Sacha", color: "#1d4ed8", photo: null, tag: "Tech et gaming",
+        desc: "Tests de matériel, lives et vidéos tutos : Sacha rend la tech accessible à tout le monde.",
+        url: "https://example.com", stats: [["850K", "abonnés"], ["YouTube", "réseau principal"]] },
+      { id: "ines", name: "Inès", color: "#b45309", photo: null, tag: "Food et recettes",
+        desc: "Recettes rapides, astuces anti-gaspi et tests de restaurants : Inès donne envie de cuisiner.",
+        url: "https://example.com", stats: [["2,1M", "abonnés"], ["TikTok", "réseau principal"]] },
+      { id: "tom", name: "Tom", color: "#047857", photo: null, tag: "Sport et outdoor",
+        desc: "Trails, défis sportifs et conseils d’entraînement : Tom motive sa communauté à bouger.",
+        url: "https://example.com", stats: [["640K", "abonnés"], ["Instagram", "réseau principal"]] },
+      { id: "lina", name: "Lina", color: "#7c3aed", photo: null, tag: "Beauté et skincare",
+        desc: "Routines, décryptage d’ingrédients et avis honnêtes : Lina est la référence beauté de sa génération.",
+        url: "https://example.com", stats: [["1,5M", "abonnés"], ["TikTok", "réseau principal"]] }
+    ]
   },
   {
-    id: "orbit", name: "Orbit", color: "#b93d0a", logo: null,
-    tag: "Voyage, food et expériences",
-    desc: "Orbit raconte des destinations et des tables avec des créateurs qui voyagent, en vidéo courte comme en format long.",
-    url: "https://example.com",
-    stats: [["60", "créateurs"], ["25", "pays"], ["2017", "création"]]
-  },
-  {
-    id: "mosaic", name: "Mosaic", color: "#0b766f", logo: null,
-    tag: "Sport, santé et bien-être",
-    desc: "Mosaic fait travailler athlètes, coachs et créateurs santé sur des campagnes engagées, mesurées de bout en bout.",
-    url: "https://example.com",
-    stats: [["150+", "talents"], ["12", "sports"], ["2015", "création"]]
-  },
-  {
-    id: "echo", name: "Echo", color: "#6a2bd4", logo: null,
-    tag: "Musique, culture et entertainment",
-    desc: "Echo lance des sons et des projets culturels grâce aux artistes et créateurs qui font les tendances.",
-    url: "https://example.com",
-    stats: [["200+", "artistes"], ["1,2 Md", "streams"], ["2018", "création"]]
+    id: "guests",
+    title: "Influenceur guest préféré",
+    lead: "Le ou la guest qui a fait le show.",
+    color: "#6a2bd4",
+    label: "Guest",
+    plural: "guests",
+    linkLabel: "Voir le profil",
+    round: true,
+    nominees: [
+      { id: "jade", name: "Jade", color: "#be123c", photo: null, tag: "Humour et sketchs",
+        desc: "Ses sketchs du quotidien font le tour des réseaux : Jade est venue en guest pour mettre l’ambiance.",
+        url: "https://example.com", stats: [["3,4M", "abonnés"], ["TikTok", "réseau principal"]] },
+      { id: "noah", name: "Noah", color: "#0e7490", photo: null, tag: "Musique et covers",
+        desc: "Covers acoustiques et compositions originales : Noah a fait chanter toute la salle.",
+        url: "https://example.com", stats: [["1,1M", "abonnés"], ["Instagram", "réseau principal"]] },
+      { id: "zoe", name: "Zoé", color: "#c2410c", photo: null, tag: "Voyage et aventure",
+        desc: "Road trips, spots secrets et vlogs immersifs : Zoé a raconté ses meilleures aventures.",
+        url: "https://example.com", stats: [["920K", "abonnés"], ["YouTube", "réseau principal"]] },
+      { id: "hugo", name: "Hugo", color: "#4338ca", photo: null, tag: "Business et entrepreneuriat",
+        desc: "Conseils concrets et coulisses de ses projets : Hugo a partagé son parcours d’entrepreneur.",
+        url: "https://example.com", stats: [["480K", "abonnés"], ["LinkedIn", "réseau principal"]] },
+      { id: "nora", name: "Nora", color: "#a21caf", photo: null, tag: "Danse et chorégraphies",
+        desc: "Ses chorés deviennent des trends : Nora a enflammé la scène avec une performance live.",
+        url: "https://example.com", stats: [["2,7M", "abonnés"], ["TikTok", "réseau principal"]] }
+    ]
   }
 ];

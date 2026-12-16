@@ -1,4 +1,4 @@
-import { FIREBASE, AWARD, AGENCIES } from './config.js';
+import { FIREBASE, AWARD, CATEGORIES } from './config.js';
 
 /* ================= helpers ================= */
 const $ = (s, r = document) => r.querySelector(s);
@@ -8,66 +8,91 @@ const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '#');
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch { /* stockage indisponible */ } }
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* stockage indisponible */ } },
+  json(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }
 };
 const fmt = new Intl.NumberFormat('fr-FR');
 const plural = (n, one, many) => `${fmt.format(n)} ${n > 1 ? many : one}`;
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const ICON = {
   next: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   prev: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
   ext: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
-  tick: '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'
+  tick: '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
+  lock: '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>'
 };
 
-/* ================= state ================= */
-const KEY_VOTE = 'fdo-vote-v1';
-const KEY_ORDER = 'fdo-order-v1';
-const byId = new Map(AGENCIES.map((a) => [a.id, a]));
+/* ================= data ================= */
+const CATS = CATEGORIES.map((c, ci) => ({ ...c, ci, byId: new Map(c.nominees.map((n) => [n.id, n])) }));
+const catById = new Map(CATS.map((c) => [c.id, c]));
+
+const KEY_VOTES = 'fdo-votes-v2';
+const KEY_ORDER = 'fdo-order-v2';
+
+// Votes enregistrés sur ce téléphone (cache local, la vérité est sur le serveur).
+const mineCache = (() => {
+  const v = store.json(KEY_VOTES) || {};
+  const old = store.get('fdo-vote-v1'); // ancienne version : un seul vote « agence »
+  if (old && !v.agences) v.agences = old;
+  const out = {};
+  for (const c of CATS) if (c.byId.has(v[c.id])) out[c.id] = v[c.id];
+  return out;
+})();
+
 const st = {
-  mode: 'wait',          // wait | live | demo | error
-  mine: byId.has(store.get(KEY_VOTE)) ? store.get(KEY_VOTE) : null,
-  counts: Object.fromEntries(AGENCIES.map((a) => [a.id, 0])),
-  total: 0,
+  mode: 'wait',  // wait | live | demo | error
+  mine: { ...mineCache },
+  counts: Object.fromEntries(CATS.map((c) => [c.id, Object.fromEntries(c.nominees.map((n) => [n.id, 0]))])),
   error: ''
 };
+const saveMine = () => store.set(KEY_VOTES, JSON.stringify(st.mine));
+const total = (cid) => Object.values(st.counts[cid]).reduce((s, n) => s + n, 0);
+const votedCount = () => CATS.filter((c) => st.mine[c.id]).length;
+const nextCat = () => CATS.find((c) => !st.mine[c.id]) || null;
 
-// Ordre d'affichage : mélangé une fois par visiteur, puis stable.
-const order = (() => {
-  const ids = AGENCIES.map((a) => a.id);
-  if (!AWARD.shuffle) return ids;
-  const saved = (store.get(KEY_ORDER) || '').split(',');
-  if (saved.length === ids.length && ids.every((id) => saved.includes(id))) return saved;
-  const o = ids.slice();
-  for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
-  store.set(KEY_ORDER, o.join(','));
-  return o;
+// Ordre d'affichage des nommés : mélangé une fois par visiteur, puis stable.
+const orders = (() => {
+  const saved = store.json(KEY_ORDER) || {};
+  const out = {};
+  for (const c of CATS) {
+    const ids = c.nominees.map((n) => n.id);
+    const s = saved[c.id];
+    if (!AWARD.shuffle) out[c.id] = ids;
+    else if (Array.isArray(s) && s.length === ids.length && ids.every((id) => s.includes(id))) out[c.id] = s;
+    else {
+      const o = ids.slice();
+      for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+      out[c.id] = o;
+    }
+  }
+  store.set(KEY_ORDER, JSON.stringify(out));
+  return out;
 })();
-const list = order.map((id) => byId.get(id));
-const pos = (a) => list.indexOf(a) + 1;
+const listOf = (c) => orders[c.id].map((id) => c.byId.get(id));
 
 /* ================= backend ================= */
 const SHARDS = 10;
 const hasFirebase = !!(FIREBASE && FIREBASE.apiKey && FIREBASE.projectId);
 let backend = null;
+const watched = new Set();
 
 const demoBackend = {
   async init() {
     st.mode = 'demo';
-    if (st.mine) st.counts[st.mine] = 1;
-    recount();
+    for (const c of CATS) if (st.mine[c.id]) st.counts[c.id][st.mine[c.id]] = 1;
   },
-  async vote(id) {
+  watch() {},
+  async vote(cid, id) {
     await new Promise((r) => setTimeout(r, 400));
-    st.counts[id] = (st.counts[id] || 0) + 1;
+    st.counts[cid][id] += 1;
     return id;
   }
 };
 
 function firebaseBackend() {
-  const V = '10.14.1';
-  const base = `https://www.gstatic.com/firebasejs/${V}`;
+  const base = 'https://www.gstatic.com/firebasejs/10.14.1';
   let fs, db, auth;
-  const zeros = () => Object.fromEntries(AGENCIES.map((a) => [a.id, 0]));
+  const zeros = (cid) => Object.fromEntries(catById.get(cid).nominees.map((n) => [n.id, 0]));
   return {
     async init() {
       const [appMod, authMod, fsMod] = await Promise.all([
@@ -85,168 +110,240 @@ function firebaseBackend() {
           authMod.signInAnonymously(auth).catch((e) => { off(); reject(e); });
         });
       }
-      // Résultats en direct : somme des compteurs répartis.
-      fs.onSnapshot(fs.collection(db, 'counts'), (snap) => {
-        const c = zeros();
-        snap.forEach((d) => { const v = d.data(); for (const k in c) c[k] += Number(v[k]) || 0; });
-        st.counts = c;
-        recount(); update();
-      }, () => { /* lecture refusée : on garde les derniers chiffres */ });
-      // A-t-on déjà voté avec ce téléphone ?
-      try {
-        const mine = await fs.getDoc(fs.doc(db, 'votes', auth.currentUser.uid));
-        if (mine.exists() && byId.has(mine.data().a)) { st.mine = mine.data().a; store.set(KEY_VOTE, st.mine); }
-        else if (st.mine) { st.mine = null; }
-      } catch { /* hors ligne : on garde le cache local */ }
+      const uid = auth.currentUser.uid;
+      // Dans quelles catégories ce téléphone a-t-il déjà voté ?
+      await Promise.all(CATS.map(async (c) => {
+        try {
+          const d = await fs.getDoc(fs.doc(db, 'votes', c.id, 'ballots', uid));
+          if (d.exists() && c.byId.has(d.data().a)) st.mine[c.id] = d.data().a;
+          else delete st.mine[c.id];
+        } catch { /* hors ligne : on garde le cache local */ }
+      }));
+      saveMine();
       st.mode = 'live';
     },
-    async vote(id) {
+    // Résultats en direct d'une catégorie : somme des compteurs répartis.
+    watch(cid) {
+      fs.onSnapshot(fs.collection(db, 'counts', cid, 'shards'), (snap) => {
+        const c = zeros(cid);
+        snap.forEach((d) => { const v = d.data(); for (const k in c) c[k] += Number(v[k]) || 0; });
+        st.counts[cid] = c;
+        update();
+      }, () => { /* lecture refusée : on garde les derniers chiffres */ });
+    },
+    async vote(cid, id) {
       const uid = auth.currentUser.uid;
       const s = String(Math.floor(Math.random() * SHARDS));
-      const shard = fs.doc(db, 'counts', s);
+      const shard = fs.doc(db, 'counts', cid, 'shards', s);
+      const ballot = fs.doc(db, 'votes', cid, 'ballots', uid);
       const snap = await fs.getDoc(shard);
-      if (!snap.exists()) { try { await fs.setDoc(shard, zeros()); } catch { /* créé entre-temps */ } }
+      if (!snap.exists()) { try { await fs.setDoc(shard, zeros(cid)); } catch { /* créé entre-temps */ } }
       const batch = fs.writeBatch(db);
-      batch.set(fs.doc(db, 'votes', uid), { a: id, s, t: fs.serverTimestamp() });
+      batch.set(ballot, { a: id, s, t: fs.serverTimestamp() });
       batch.update(shard, { [id]: fs.increment(1) });
       try {
         await batch.commit();
         return id;
       } catch (e) {
-        // Déjà voté (règles Firestore) : on récupère le vote existant.
-        const mine = await fs.getDoc(fs.doc(db, 'votes', uid)).catch(() => null);
-        if (mine && mine.exists()) return mine.data().a;
+        // Déjà voté dans cette catégorie : on récupère le vote existant.
+        const d = await fs.getDoc(ballot).catch(() => null);
+        if (d && d.exists()) return d.data().a;
         throw e;
       }
     }
   };
 }
 
-function recount() { st.total = AGENCIES.reduce((s, a) => s + (st.counts[a.id] || 0), 0); }
-const canVote = () => AWARD.open && !st.mine && (st.mode === 'live' || st.mode === 'demo');
-const canSeeResults = () => !!st.mine || !AWARD.open || AWARD.resultsBeforeVote;
+const ready = () => st.mode === 'live' || st.mode === 'demo';
+const canVote = (cid) => AWARD.open && !st.mine[cid] && ready();
+const canSee = (cid) => !!st.mine[cid] || !AWARD.open || AWARD.resultsBeforeVote;
+function ensureWatch() {
+  if (!ready()) return;
+  for (const c of CATS) if (canSee(c.id) && !watched.has(c.id)) { watched.add(c.id); backend.watch(c.id); }
+}
 
 /* ================= views ================= */
 const app = $('#app');
-const logo = (a, cls = '') => a.logo
-  ? `<span class="logo has ${cls}"><img src="${esc(a.logo)}" alt="Logo ${esc(a.name)}" loading="lazy" decoding="async"></span>`
-  : `<span class="logo ${cls}" aria-hidden="true">${esc(a.name.charAt(0))}</span>`;
-const segs = (n) => `<span class="segs" aria-hidden="true">${list.map((_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+const face = (n, c, cls) => n.photo
+  ? `<span class="logo has ${c.round ? 'round' : ''} ${cls}"><img src="${esc(n.photo)}" alt="${c.round ? 'Photo de' : 'Logo'} ${esc(n.name)}" loading="lazy" decoding="async"></span>`
+  : `<span class="logo ${c.round ? 'round' : ''} ${cls}" aria-hidden="true">${esc(n.name.charAt(0))}</span>`;
+const segs = (count, on) => `<span class="segs" aria-hidden="true">${Array.from({ length: count }, (_, i) => `<i class="${i <= on ? 'on' : ''}"></i>`).join('')}</span>`;
 
-function voteLabel(a) {
+function voteLabel(c, n) {
   if (!AWARD.open) return 'Votes clos';
-  if (st.mine) return st.mine === a.id ? 'Ton vote est pour ' + a.name : 'Tu as déjà voté';
+  if (st.mine[c.id]) return st.mine[c.id] === n.id ? 'Ton vote est pour ' + n.name : 'Tu as déjà voté ici';
   if (st.mode === 'wait') return 'Connexion…';
   if (st.mode === 'error') return 'Vote indisponible';
-  return 'Voter pour ' + a.name;
+  return 'Voter pour ' + n.name;
 }
 
-function viewHome() {
-  const n = list.length;
-  const mineA = byId.get(st.mine);
+function viewHub() {
+  const done = votedCount(), nx = nextCat();
+  const cta = !AWARD.open ? { href: '#resultats', label: 'Voir les résultats' }
+    : !nx ? { href: '#resultats', label: 'Voir tous les résultats' }
+    : { href: `#${nx.id}`, label: done ? `Continuer : ${nx.title}` : 'Commencer le vote' };
   return `<section class="wrap intro">
-    <h1 class="in" tabindex="-1">${n} agences en lice</h1>
-    <p class="in" style="--i:1">${esc(AWARD.category)}. Swipe pour les découvrir, puis vote pour ta préférée. Un seul vote par personne.</p>
+    <h1 class="in" tabindex="-1">${!nx && AWARD.open ? 'Merci pour tes votes !' : 'Vote pour tes favoris'}</h1>
+    <p class="in" style="--i:1">${!nx && AWARD.open ? `Tu as voté dans les ${CATS.length} catégories. Les classements bougent en direct.` : `${CATS.length} catégories, un vote par catégorie. Ça prend moins d’une minute.`}</p>
+    <div class="prog in" style="--i:2">
+      ${segs(CATS.length, done - 1)}
+      <p>${done} / ${CATS.length} vote${done > 1 ? 's' : ''}</p>
+    </div>
   </section>
-  ${mineA ? `<div class="wrap voted in" style="--i:2"><a href="#resultats"><span>Tu as voté pour <b>${esc(mineA.name)}</b></span><span class="go">Résultats ${ICON.next}</span></a></div>` : ''}
-  <section class="carousel" aria-roledescription="carrousel" aria-label="Les agences nommées">
-    <div class="rail" id="rail" tabindex="0" aria-label="Faire défiler les agences">
-      ${list.map((a, i) => `<article class="card in" style="--c:${esc(a.color)};--i:${i + 2}" role="group" aria-roledescription="diapositive" aria-label="${i + 1} sur ${n} : ${esc(a.name)}" data-i="${i}">
-        ${segs(i)}
-        <span class="num">Agence ${i + 1} sur ${n}</span>
-        ${logo(a)}
-        <h2 class="fit">${esc(a.name)}</h2>
-        <p class="tag">${esc(a.tag)}</p>
-        <a class="btn light" href="#${esc(a.id)}">Découvrir ${esc(a.name)} ${ICON.next}</a>
+  <ol class="wrap cats">
+    ${CATS.map((c, i) => {
+      const m = st.mine[c.id] && c.byId.get(st.mine[c.id]);
+      return `<li class="in" style="--i:${i + 3}"><a class="cat ${m ? 'is-done' : ''}" href="${m ? `#resultats/${c.id}` : `#${c.id}`}" style="--c:${esc(c.color)}">
+        <span class="cat-top"><span class="cat-num">Catégorie ${i + 1}</span>${m ? `<span class="pill light">${ICON.tick} Voté</span>` : ''}</span>
+        <h2>${esc(c.title)}</h2>
+        <span class="faces" aria-hidden="true">${listOf(c).map((n) => `<span style="--c:${esc(n.color)}">${n.photo ? `<img src="${esc(n.photo)}" alt="">` : esc(n.name.charAt(0))}</span>`).join('')}</span>
+        <span class="cat-foot"><span>${m ? `Ton vote : <b>${esc(m.name)}</b> · voir les résultats` : `${c.nominees.length} ${esc(c.plural)} en lice`}</span>${ICON.next}</span>
+      </a></li>`;
+    }).join('')}
+  </ol>
+  <div class="wrap dock">
+    <a class="btn solid big" href="${cta.href}">${esc(cta.label)} ${ICON.next}</a>
+  </div>`;
+}
+
+function viewCategory(c) {
+  const list = listOf(c), n = list.length, m = st.mine[c.id] && c.byId.get(st.mine[c.id]);
+  return `<section class="wrap intro">
+    <a class="back" href="#">${ICON.prev} Catégories</a>
+    <p class="step in">Catégorie ${c.ci + 1} sur ${CATS.length}</p>
+    <h1 class="in" style="--i:1" tabindex="-1">${esc(c.title)}</h1>
+    <p class="in" style="--i:2">${esc(c.lead)} Swipe pour découvrir les ${n} ${esc(c.plural)}, puis vote.</p>
+  </section>
+  ${m ? `<div class="wrap voted in" style="--i:3"><a href="#resultats/${c.id}"><span>Tu as voté pour <b>${esc(m.name)}</b></span><span class="go">Résultats ${ICON.next}</span></a></div>` : ''}
+  <section class="carousel" aria-roledescription="carrousel" aria-label="${esc(cap(c.plural))} nommés">
+    <div class="rail" id="rail" tabindex="0" aria-label="Faire défiler les ${esc(c.plural)}">
+      ${list.map((x, i) => `<article class="card in" style="--c:${esc(x.color)};--i:${i + 3}" role="group" aria-roledescription="diapositive" aria-label="${i + 1} sur ${n} : ${esc(x.name)}">
+        ${segs(n, i)}
+        <span class="num">${esc(c.label)} ${i + 1} sur ${n}</span>
+        ${face(x, c, '')}
+        <h2 class="fit">${esc(x.name)}</h2>
+        <p class="tag">${esc(x.tag)}</p>
+        <a class="btn light" href="#${c.id}/${esc(x.id)}">Découvrir ${esc(x.name)} ${ICON.next}</a>
       </article>`).join('')}
     </div>
     <div class="wrap ctrl">
-      <div class="dots" id="dots">${list.map((a, i) => `<button type="button" data-to="${i}" aria-label="Aller à ${esc(a.name)}" aria-current="${i === 0}"><i></i></button>`).join('')}</div>
+      <div class="dots" id="dots">${list.map((x, i) => `<button type="button" data-to="${i}" aria-label="Aller à ${esc(x.name)}" aria-current="${i === 0}"><i></i></button>`).join('')}</div>
       <div class="arrows">
-        <button type="button" class="iconbtn" id="prev" aria-controls="rail" aria-label="Agence précédente">${ICON.prev}</button>
-        <button type="button" class="iconbtn fill" id="next" aria-controls="rail" aria-label="Agence suivante">${ICON.next}</button>
+        <button type="button" class="iconbtn" id="prev" aria-controls="rail" aria-label="Précédent">${ICON.prev}</button>
+        <button type="button" class="iconbtn fill" id="next" aria-controls="rail" aria-label="Suivant">${ICON.next}</button>
       </div>
     </div>
   </section>
-  <p class="wrap note">${AWARD.open ? 'Les résultats s’affichent en direct après ton vote.' : esc(AWARD.closedMessage)}</p>`;
+  <p class="wrap note">${AWARD.open ? 'Un seul vote dans cette catégorie. Les résultats s’affichent juste après.' : esc(AWARD.closedMessage)}</p>`;
 }
 
-function viewAgency(a) {
-  const i = list.indexOf(a), n = list.length;
+function viewNominee(c, x) {
+  const list = listOf(c), i = list.indexOf(x), n = list.length;
   const p = list[(i - 1 + n) % n], nx = list[(i + 1) % n];
-  return `<div class="hero" style="--c:${esc(a.color)}">
+  return `<div class="hero" style="--c:${esc(x.color)}">
     <div class="hero-in">
-      ${segs(i)}
-      <div class="bar"><a class="iconbtn" href="#" aria-label="Retour aux agences">${ICON.prev}</a><span class="count">${i + 1} / ${n}</span></div>
-      ${logo(a, 'in')}
-      <h1 class="in fit" style="--i:1" tabindex="-1">${esc(a.name)}</h1>
+      ${segs(n, i)}
+      <div class="bar"><a class="iconbtn" href="#${c.id}" aria-label="Retour : ${esc(c.title)}">${ICON.prev}</a><span class="count">${i + 1} / ${n}</span></div>
+      ${face(x, c, 'in')}
+      <h1 class="in fit" style="--i:1" tabindex="-1">${esc(x.name)}</h1>
     </div>
   </div>
-  <div class="sheet-page" style="--ac:${esc(a.color)}">
+  <div class="sheet-page" style="--ac:${esc(x.color)}">
     <div class="wrap">
-      <p class="tag in" style="--i:2">${esc(a.tag)}</p>
-      <p class="desc in" style="--i:3">${esc(a.desc)}</p>
-      ${a.stats && a.stats.length ? `<ul class="chips in" style="--i:4" aria-label="Chiffres clés">${a.stats.map((s) => `<li><b>${esc(s[0])}</b> ${esc(s[1])}</li>`).join('')}</ul>` : ''}
-      <a class="btn ghost site" href="${esc(safeUrl(a.url))}" target="_blank" rel="noopener noreferrer">Visiter le site ${ICON.ext}<span class="sr">(s’ouvre dans un nouvel onglet)</span></a>
-      <nav class="pn" aria-label="Autres agences"><a href="#${esc(p.id)}">${ICON.prev} ${esc(p.name)}</a><a href="#${esc(nx.id)}">${esc(nx.name)} ${ICON.next}</a></nav>
+      <p class="kicker in" style="--i:2">${esc(c.title)}</p>
+      <p class="tag in" style="--i:2">${esc(x.tag)}</p>
+      <p class="desc in" style="--i:3">${esc(x.desc)}</p>
+      ${x.stats && x.stats.length ? `<ul class="chips in" style="--i:4" aria-label="Chiffres clés">${x.stats.map((s) => `<li><b>${esc(s[0])}</b> ${esc(s[1])}</li>`).join('')}</ul>` : ''}
+      <a class="btn ghost site" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">${esc(c.linkLabel)} ${ICON.ext}<span class="sr">(s’ouvre dans un nouvel onglet)</span></a>
+      <nav class="pn" aria-label="Autres ${esc(c.plural)}"><a href="#${c.id}/${esc(p.id)}">${ICON.prev} ${esc(p.name)}</a><a href="#${c.id}/${esc(nx.id)}">${esc(nx.name)} ${ICON.next}</a></nav>
       <div class="dock">
-        <button type="button" class="btn solid big" data-vote="${esc(a.id)}">${esc(voteLabel(a))}</button>
+        <button type="button" class="btn solid big" data-vote="${esc(x.id)}" data-cat="${c.id}">${esc(voteLabel(c, x))}</button>
         <p class="hint" data-hint></p>
       </div>
     </div>
   </div>`;
 }
 
-function viewResults() {
+function tabs(active) {
+  return `<nav class="tabs" aria-label="Catégories">${CATS.map((c) => `<a href="#resultats/${c.id}" ${c.id === active.id ? 'aria-current="page"' : ''}>${canSee(c.id) ? '' : ICON.lock}<span>${esc(cap(c.plural))}</span></a>`).join('')}</nav>`;
+}
+
+function viewResults(c, fresh) {
+  const list = listOf(c), nx = nextCat();
+  const left = CATS.length - votedCount();
+  let after;
+  if (!AWARD.open) after = '';
+  else if (nx) after = `<div class="dock next-dock"><a class="btn solid big" href="#${nx.id}" style="--c:${esc(nx.color)}"><span class="nx-lab">Catégorie suivante</span><span class="nx-t">${esc(nx.title)} ${ICON.next}</span></a><p class="hint">${left} catégorie${left > 1 ? 's' : ''} restante${left > 1 ? 's' : ''}</p></div>`;
+  else after = `<div class="next done"><p><b>Tu as voté dans les ${CATS.length} catégories.</b> Merci ! Les classements continuent de bouger en direct.</p></div>`;
   return `<section class="wrap rhead">
     <h1 class="in" tabindex="-1">${AWARD.open ? 'Résultats en direct' : 'Résultats'}</h1>
-    <p class="in" style="--i:1"><b data-total>${plural(st.total, 'vote', 'votes')}</b>${st.mine ? ' · merci pour ton vote' : ''}</p>
+    ${tabs(c)}
+    ${fresh ? `<p class="thanks in" style="--i:1">${ICON.tick}<span>Vote enregistré pour <b>${esc(c.byId.get(st.mine[c.id]).name)}</b></span></p>` : ''}
+    <div class="rsub in" style="--i:1"><h2>${esc(c.title)}</h2><p data-total>${plural(total(c.id), 'vote', 'votes')}</p></div>
   </section>
   <div class="wrap">
-    <ol class="poll" id="poll" aria-label="Classement">
-      ${list.map((a, i) => `<li data-row="${esc(a.id)}" class="in" style="--c:${esc(a.color)};--i:${i + 2}">
-        <div class="row"><span class="rk" data-rk aria-hidden="true"></span><span class="nm"><span class="sr" data-sr></span>${esc(a.name)}<span data-badges></span></span><span class="pc" data-pct aria-hidden="true">0 %</span></div>
+    <ol class="poll" id="poll" data-cat="${c.id}" aria-label="Classement : ${esc(c.title)}">
+      ${list.map((x, i) => `<li data-row="${esc(x.id)}" class="in" style="--c:${esc(x.color)};--i:${i + 2}">
+        <div class="row"><span class="rk" data-rk aria-hidden="true"></span><span class="nm"><span class="sr" data-sr></span>${esc(x.name)}<span data-badges></span></span><span class="pc" data-pct aria-hidden="true">0 %</span></div>
         <div class="bar" aria-hidden="true"><i data-bar></i></div>
         <p class="ct" data-ct></p>
       </li>`).join('')}
     </ol>
-    <div class="racts">
-      <a class="btn ghost" href="#">Revoir les agences</a>
-    </div>
+    ${after}
     <p class="note" style="padding-top:1rem">${AWARD.open ? 'Le classement se met à jour tout seul à chaque nouveau vote.' : esc(AWARD.closedMessage)}</p>
   </div>`;
 }
 
-function viewLocked() {
-  return `<section class="wrap rhead"><h1 tabindex="-1">Résultats</h1>
-    <div class="lock"><p>Les résultats s’affichent dès que tu as voté.</p></div>
-    <div class="racts"><a class="btn solid" href="#">Voir les agences</a></div></section>`;
+function viewLocked(c) {
+  return `<section class="wrap rhead">
+    <h1 tabindex="-1">Résultats</h1>
+    ${tabs(c)}
+    <div class="rsub"><h2>${esc(c.title)}</h2></div>
+    <div class="lock"><p>${ICON.lock} Vote dans cette catégorie pour voir son classement en direct.</p></div>
+    <div class="racts"><a class="btn solid big" href="#${c.id}">Voter : ${esc(c.title)} ${ICON.next}</a></div>
+  </section>`;
 }
 
 /* ================= router ================= */
+let freshCat = null;
 function route() {
-  const h = decodeURIComponent(location.hash.slice(1));
-  if (h === 'resultats') return { v: canSeeResults() ? 'results' : 'locked' };
-  const a = byId.get(h);
-  return a ? { v: 'agency', a } : { v: 'home' };
+  const [a, b] = decodeURIComponent(location.hash.slice(1)).split('/');
+  if (a === 'resultats') {
+    const c = catById.get(b) || CATS.find((x) => canSee(x.id)) || CATS[0];
+    return { v: canSee(c.id) ? 'results' : 'locked', c };
+  }
+  const c = catById.get(a);
+  if (!c) return { v: 'hub' };
+  const x = b && c.byId.get(b);
+  return x ? { v: 'nominee', c, x } : { v: 'category', c };
 }
 
 let firstRender = true;
-let lastHome = 0;
-function render() {
+const lastCard = {};
+function render(keepFocus = false) {
   const r = route();
   const swap = () => {
-    app.innerHTML = r.v === 'home' ? viewHome() : r.v === 'agency' ? viewAgency(r.a) : r.v === 'results' ? viewResults() : viewLocked();
+    const fresh = r.v === 'results' && freshCat === r.c.id;
+    freshCat = null;
+    app.innerHTML = r.v === 'hub' ? viewHub()
+      : r.v === 'category' ? viewCategory(r.c)
+      : r.v === 'nominee' ? viewNominee(r.c, r.x)
+      : r.v === 'results' ? viewResults(r.c, fresh) : viewLocked(r.c);
     app.dataset.v = r.v;
-    document.title = (r.v === 'agency' ? r.a.name + ' · ' : r.v === 'results' ? 'Résultats · ' : '') + AWARD.name;
+    document.title = ({
+      hub: '', category: r.c && r.c.title + ' · ', nominee: r.x && r.x.name + ' · ',
+      results: 'Résultats · ', locked: 'Résultats · '
+    }[r.v] || '') + AWARD.name;
     fitAll();
-    if (r.v === 'home') setupRail();
+    if (r.v === 'category') setupRail(r.c);
     update(true);
-    window.scrollTo(0, 0);
-    if (!firstRender) { const h = $('h1', app); if (h) h.focus({ preventScroll: true }); }
+    if (!keepFocus) {
+      window.scrollTo(0, 0);
+      if (!firstRender) { const h = $('h1', app); if (h) h.focus({ preventScroll: true }); }
+    }
     firstRender = false;
   };
-  if (document.startViewTransition && !reduced() && !firstRender) document.startViewTransition(swap);
+  if (document.startViewTransition && !reduced() && !firstRender && !keepFocus) document.startViewTransition(swap);
   else swap();
 }
 
@@ -254,10 +351,9 @@ function render() {
 // Réduit la taille des noms trop longs pour qu'ils tiennent sur une ligne.
 function fitAll() {
   $$('.fit', app).forEach((el) => {
-    el.style.fontSize = '';
+    el.style.fontSize = ''; el.style.whiteSpace = ''; el.style.overflowWrap = '';
     let size = parseFloat(getComputedStyle(el).fontSize);
-    const min = 18;
-    while (el.scrollWidth > el.clientWidth + 1 && size > min) { size -= 1; el.style.fontSize = size + 'px'; }
+    while (el.scrollWidth > el.clientWidth + 1 && size > 18) { size -= 1; el.style.fontSize = size + 'px'; }
     if (el.scrollWidth > el.clientWidth + 1) { el.style.whiteSpace = 'normal'; el.style.overflowWrap = 'anywhere'; }
   });
 }
@@ -266,23 +362,22 @@ addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitAll,
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
 
 /* ================= carousel ================= */
-function setupRail() {
+function setupRail(c) {
   const rail = $('#rail'); if (!rail) return;
   const cards = $$('.card', rail);
   const dots = $$('#dots button');
+  const pad = () => parseFloat(getComputedStyle(rail).scrollPaddingLeft || 0) || 0;
   let cur = -1;
   const go = (i) => {
     i = Math.max(0, Math.min(cards.length - 1, i));
-    const left = cards[i].offsetLeft - parseFloat(getComputedStyle(rail).scrollPaddingLeft || 0);
-    rail.scrollTo({ left, behavior: reduced() ? 'auto' : 'smooth' });
+    rail.scrollTo({ left: cards[i].offsetLeft - pad(), behavior: reduced() ? 'auto' : 'smooth' });
   };
   const sync = () => {
-    const pad = parseFloat(getComputedStyle(rail).scrollPaddingLeft || 0);
     let best = 0, dist = Infinity;
-    cards.forEach((c, i) => { const d = Math.abs(c.offsetLeft - pad - rail.scrollLeft); if (d < dist) { dist = d; best = i; } });
+    cards.forEach((el, i) => { const d = Math.abs(el.offsetLeft - pad() - rail.scrollLeft); if (d < dist) { dist = d; best = i; } });
     if (best === cur) return;
-    cur = best; lastHome = best;
-    cards.forEach((c, i) => c.classList.toggle('dim', i !== best));
+    cur = best; lastCard[c.id] = best;
+    cards.forEach((el, i) => el.classList.toggle('dim', i !== best));
     dots.forEach((d, i) => d.setAttribute('aria-current', String(i === best)));
     $('#prev').disabled = best === 0;
     $('#next').disabled = best === cards.length - 1;
@@ -296,69 +391,67 @@ function setupRail() {
     if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
     if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
   });
-  // Revenir sur la dernière carte vue quand on revient d'une page agence.
-  if (lastHome) rail.scrollLeft = cards[lastHome].offsetLeft - parseFloat(getComputedStyle(rail).scrollPaddingLeft || 0);
+  // Revenir sur la dernière carte vue en revenant d'une fiche.
+  if (lastCard[c.id]) rail.scrollLeft = cards[lastCard[c.id]].offsetLeft - pad();
   sync();
 }
 
 /* ================= live update ================= */
-const prevPct = new WeakMap();
+const prevVal = new WeakMap();
 function tween(el, to, suffix) {
-  const from = prevPct.get(el) ?? 0; prevPct.set(el, to);
+  const from = prevVal.get(el) ?? 0; prevVal.set(el, to);
   if (reduced() || from === to) { el.textContent = fmt.format(to) + suffix; return; }
   const t0 = performance.now();
   const step = (t) => {
     const k = Math.min(1, (t - t0) / 700);
     el.textContent = fmt.format(Math.round(from + (to - from) * (1 - (1 - k) ** 3))) + suffix;
-    if (k < 1 && prevPct.get(el) === to) requestAnimationFrame(step);
+    if (k < 1 && prevVal.get(el) === to) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
 
 function update(first = false) {
-  const tl = $('#toplink');
-  tl.hidden = !canSeeResults() || app.dataset.v === 'results';
+  ensureWatch();
+  $('#toplink').hidden = !CATS.some((c) => canSee(c.id)) || /^(results|locked)$/.test(app.dataset.v);
 
   const bn = $('#banner');
-  const msg = st.mode === 'error' ? st.error
-    : !AWARD.open ? AWARD.closedMessage : '';
+  const msg = st.mode === 'error' ? st.error : !AWARD.open ? AWARD.closedMessage : '';
   bn.hidden = !msg;
   if (msg) bn.innerHTML = `<span>${esc(msg)}</span>`;
 
   $$('[data-vote]').forEach((b) => {
-    const a = byId.get(b.dataset.vote);
-    b.textContent = voteLabel(a);
-    b.disabled = !canVote();
-    b.classList.toggle('done', st.mine === a.id);
+    const c = catById.get(b.dataset.cat), x = c.byId.get(b.dataset.vote);
+    b.textContent = voteLabel(c, x);
+    b.disabled = !canVote(c.id);
+    b.classList.toggle('done', st.mine[c.id] === x.id);
     const hint = b.parentElement.querySelector('[data-hint]');
-    if (hint) {
-      hint.textContent = st.mine ? '' : canVote() ? 'Un seul vote par personne, définitif.' : '';
-      if (st.mine) hint.innerHTML = '<a href="#resultats">Voir les résultats en direct</a>';
-    }
+    if (!hint) return;
+    if (st.mine[c.id]) hint.innerHTML = `<a href="#resultats/${c.id}">Voir les résultats de la catégorie</a>`;
+    else hint.textContent = canVote(c.id) ? 'Un seul vote dans cette catégorie, définitif.' : '';
   });
 
   const poll = $('#poll');
   if (!poll) return;
-  const total = st.total;
-  $$('[data-total]').forEach((e) => { e.textContent = plural(total, 'vote', 'votes'); });
-  const sorted = list.slice().sort((x, y) => (st.counts[y.id] || 0) - (st.counts[x.id] || 0) || list.indexOf(x) - list.indexOf(y));
+  const c = catById.get(poll.dataset.cat), counts = st.counts[c.id], tot = total(c.id);
+  $$('[data-total]').forEach((e) => { e.textContent = plural(tot, 'vote', 'votes'); });
+  const list = listOf(c);
+  const sorted = list.slice().sort((x, y) => counts[y.id] - counts[x.id] || list.indexOf(x) - list.indexOf(y));
   const before = new Map($$('li', poll).map((li) => [li, li.getBoundingClientRect().top]));
-  sorted.forEach((a, k) => {
-    const li = poll.querySelector(`[data-row="${CSS.escape(a.id)}"]`);
-    const n = st.counts[a.id] || 0, p = total ? Math.round((n / total) * 100) : 0;
+  sorted.forEach((x, k) => {
+    const li = poll.querySelector(`[data-row="${CSS.escape(x.id)}"]`);
+    const n = counts[x.id], p = tot ? Math.round((n / tot) * 100) : 0;
     poll.appendChild(li);
-    li.classList.toggle('mine', st.mine === a.id);
+    li.classList.toggle('mine', st.mine[c.id] === x.id);
     $('[data-rk]', li).textContent = k + 1;
     tween($('[data-pct]', li), p, ' %');
-    const bar = $('[data-bar]', li);
-    const w = total ? (n / total) * 100 : 0;
+    const bar = $('[data-bar]', li), w = tot ? (n / tot) * 100 : 0;
     if (first) requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = w + '%'; }));
     else bar.style.width = w + '%';
     $('[data-ct]', li).textContent = plural(n, 'vote', 'votes');
     $('[data-sr]', li).textContent = `${k + 1}${k ? 'e' : 're'} place, ${p} %, `;
     const badges = [];
     if (k === 0 && n > 0) badges.push('<span class="pill">En tête</span>');
-    if (st.mine === a.id) badges.push(`<span class="pill">${ICON.tick} Ton vote</span>`);
+    if (st.mine[c.id] === x.id) badges.push(`<span class="pill">${ICON.tick} Ton vote</span>`);
     $('[data-badges]', li).innerHTML = badges.join('');
   });
   if (!first && !reduced()) {
@@ -373,13 +466,14 @@ function update(first = false) {
 const dlg = $('#confirm');
 const okBtn = $('#c-ok');
 const errEl = $('#c-err');
-let pendingId = null, lastFocus = null;
+let pending = null, lastFocus = null;
 
-function openConfirm(id) {
-  if (!canVote()) return;
-  const a = byId.get(id); if (!a) return;
-  pendingId = id; lastFocus = document.activeElement;
-  $('#c-title').textContent = a.name;
+function openConfirm(cid, id) {
+  if (!canVote(cid)) return;
+  const c = catById.get(cid), x = c && c.byId.get(id); if (!x) return;
+  pending = { cid, id }; lastFocus = document.activeElement;
+  $('#c-kicker').textContent = `${c.title} · confirmer ton vote`;
+  $('#c-title').textContent = x.name;
   errEl.hidden = true;
   okBtn.disabled = false; okBtn.textContent = 'Confirmer';
   if (typeof dlg.showModal === 'function') dlg.showModal();
@@ -396,17 +490,20 @@ $('#c-cancel').addEventListener('click', (e) => { e.preventDefault(); closeConfi
 dlg.addEventListener('cancel', (e) => { if (okBtn.disabled) e.preventDefault(); });
 
 okBtn.addEventListener('click', async () => {
-  if (!pendingId || okBtn.disabled) return;
+  if (!pending || okBtn.disabled) return;
+  const { cid, id } = pending;
   okBtn.disabled = true; okBtn.textContent = 'Envoi…'; errEl.hidden = true;
   try {
-    const voted = await backend.vote(pendingId);
-    st.mine = voted; store.set(KEY_VOTE, voted);
-    if (st.mode === 'demo') recount();
+    const voted = await backend.vote(cid, id);
+    st.mine[cid] = voted; saveMine();
     closeConfirm();
-    const a = byId.get(voted);
-    announce(`Vote enregistré pour ${a.name}. Voici les résultats en direct.`);
-    burst(a.color);
-    if (location.hash === '#resultats') render(); else location.hash = 'resultats';
+    const x = catById.get(cid).byId.get(voted);
+    const nx = nextCat();
+    announce(`Vote enregistré pour ${x.name}. Voici les résultats en direct.${nx ? ` Catégorie suivante : ${nx.title}.` : ' Tu as voté dans toutes les catégories, merci !'}`);
+    burst(x.color);
+    freshCat = cid;
+    const target = `#resultats/${cid}`;
+    if (location.hash === target) render(); else location.hash = target;
   } catch (e) {
     okBtn.disabled = false; okBtn.textContent = 'Réessayer';
     errEl.textContent = navigator.onLine === false
@@ -418,22 +515,17 @@ okBtn.addEventListener('click', async () => {
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-vote]');
-  if (b) openConfirm(b.dataset.vote);
+  if (b) openConfirm(b.dataset.cat, b.dataset.vote);
 });
 
 /* ================= feedback ================= */
 function announce(t) { const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 50); }
-let toastT = 0;
-function toast(t) {
-  const el = $('#toast'); el.textContent = t; el.hidden = false;
-  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2600);
-}
 function burst(color) {
   if (reduced()) return;
   const cv = $('#fx'), ctx = cv.getContext('2d');
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const W = (cv.width = innerWidth * dpr), H = (cv.height = innerHeight * dpr);
-  const cols = [color, ...AGENCIES.map((a) => a.color), '#ffd400'];
+  const cols = [color, ...CATS.map((c) => c.color), '#ffd400'];
   const ps = Array.from({ length: 130 }, () => ({
     x: W / 2, y: H * 0.6, vx: (Math.random() - 0.5) * W * 0.028, vy: -(Math.random() * H * 0.022 + H * 0.01),
     r: (Math.random() * 6 + 5) * dpr, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6, s: Math.random() * 0.3 - 0.15
@@ -458,6 +550,7 @@ render();
 
 (async () => {
   backend = hasFirebase ? firebaseBackend() : demoBackend;
+  const before = JSON.stringify(st.mine);
   try {
     await Promise.race([
       backend.init(),
@@ -468,7 +561,7 @@ render();
     st.mode = 'error';
     st.error = 'Connexion au vote impossible pour le moment. Vérifie ton réseau et recharge la page.';
   }
-  // Si la page résultats était demandée avant de savoir qu'on a voté.
-  if (location.hash === '#resultats' && app.dataset.v !== 'results' && canSeeResults()) render();
+  // Si les votes connus ont changé (autre appareil, cache vidé…), on redessine sans voler le focus.
+  if (JSON.stringify(st.mine) !== before || route().v === 'locked') render(true);
   else update(true);
 })();

@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Les Follow d’Or · Vote</title>
-<meta name="description" content="Découvre les 5 agences d’influence nommées aux Follow d’Or et vote pour ta préférée. Résultats en direct.">
+<meta name="description" content="Vote aux Follow d’Or : meilleure agence, influenceur préféré et influenceur guest préféré. Résultats en direct.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0e0e11" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="Les Follow d’Or · Vote">
-<meta property="og:description" content="5 agences d’influence en lice. Un vote par personne. Résultats en direct.">
+<meta property="og:description" content="3 catégories, un vote par catégorie. Résultats en direct.">
 <meta property="og:type" content="website">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -38,9 +38,9 @@
 
 <dialog id="confirm" aria-labelledby="c-title" aria-describedby="c-desc">
   <form method="dialog" class="sheet">
-    <p class="c-kicker">Confirmer ton vote</p>
+    <p class="c-kicker" id="c-kicker">Confirmer ton vote</p>
     <h2 id="c-title">Agence</h2>
-    <p id="c-desc">Tu ne peux voter qu’une seule fois. Ce choix est définitif.</p>
+    <p id="c-desc">Un seul vote dans cette catégorie. Ce choix est définitif.</p>
     <p class="c-err" id="c-err" role="alert" hidden></p>
     <div class="c-acts">
       <button type="submit" class="btn ghost" value="cancel" id="c-cancel">Annuler</button>

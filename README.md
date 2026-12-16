@@ -1,11 +1,12 @@
 # Les Follow d'Or · site de vote
 
-Site mobile pour élire la meilleure agence d'influence parmi 5 nommées.
-On découvre les agences en swipant, chacune a sa page avec un lien vers son site, on vote une seule fois, puis on voit les résultats en direct.
+Site mobile de vote en 3 catégories : **meilleure agence**, **influenceur préféré** et **influenceur guest préféré**.
+
+Parcours : la page d'accueil montre les 3 catégories et la progression (0/3, 1/3…). Dans chaque catégorie, on découvre les nommés en swipant, chacun a sa fiche avec un lien vers son site ou son profil. On vote, on voit aussitôt le classement en direct de la catégorie, et un bouton mène à la catégorie suivante. La page Résultats a un onglet par catégorie (visible une fois qu'on y a voté).
 
 - **Hébergement** : GitHub Pages (gratuit), dossier `docs/`
 - **Votes et résultats en direct** : Firebase (Firestore + connexion anonyme)
-- **Un vote par téléphone** : chaque navigateur reçoit un identifiant anonyme. Le serveur refuse un deuxième vote, ainsi que toute modification ou suppression. Quelqu'un qui change de navigateur ou passe en navigation privée peut revoter : c'est assumé.
+- **Un vote par catégorie et par téléphone** : chaque navigateur reçoit un identifiant anonyme. Le serveur refuse un deuxième vote dans la même catégorie, ainsi que toute modification ou suppression. Quelqu'un qui change de navigateur ou passe en navigation privée peut revoter : c'est assumé.
 
 Tant que Firebase n'est pas configuré, le site tourne en **mode démo** : tout marche, mais les votes restent sur le téléphone.
 
@@ -14,12 +15,13 @@ Tant que Firebase n'est pas configuré, le site tourne en **mode démo** : tout 
 ```
 docs/                 le site publié
   index.html
-  config.js           ← LE fichier à modifier (textes, agences, Firebase)
+  config.js           ← LE fichier à modifier (catégories, nommés, textes, Firebase)
   app.js              logique (vote, résultats en direct, carrousel)
   styles.css          style Stories
   favicon.svg
-  assets/logos/       mets ici les logos des agences
-firestore.rules       règles de sécurité (1 vote par personne)
+  assets/             mets ici les logos et photos des nommés
+firestore.rules       règles de sécurité (générées depuis config.js)
+tools/build-rules.mjs génère firestore.rules
 tests/rules.test.mjs  tests automatiques des règles
 ```
 
@@ -27,11 +29,21 @@ tests/rules.test.mjs  tests automatiques des règles
 
 Tout se passe dans `docs/config.js` :
 
-- `AWARD` : nom de l'événement, catégorie, ouverture/fermeture des votes, mélange de l'ordre des agences.
-- `AGENCIES` : nom, accroche, description, lien, chiffres clés, couleur et logo de chaque agence.
-  - Pour un logo : dépose `nova.svg` (ou `.png`) dans `docs/assets/logos/` et mets `logo: "assets/logos/nova.svg"`.
+- `AWARD` : nom de l'événement, ouverture/fermeture des votes, mélange de l'ordre des nommés.
+- `CATEGORIES` : les 3 catégories (titre, phrase d'intro, couleur) et leurs nommés (nom, accroche, description, lien, chiffres clés, couleur, logo ou photo).
+  - Logo ou photo : dépose le fichier dans `docs/assets/` (par ex. `docs/assets/maya.jpg`) et mets `photo: "assets/maya.jpg"`. Photos de personnes : carrées, cadrées sur le visage.
   - Couleur : choisis une teinte assez foncée pour que le texte blanc reste lisible (vérifiable sur https://webaim.org/resources/contrastchecker/ : il faut au moins 4.5:1).
-  - Si tu changes les `id` des agences (ou en ajoutes), mets à jour `agencies()` et `zeros()` dans `firestore.rules` avec exactement les mêmes id.
+  - Tu peux ajouter ou retirer des nommés, ou même une catégorie : le site s'adapte tout seul.
+
+### Modifier les nommés (important)
+
+Les règles de sécurité contiennent la liste exacte des catégories et des nommés. Après **tout changement d'id** (ajout, retrait, renommage d'id), régénère-les :
+
+```
+node tools/build-rules.mjs
+```
+
+puis recopie le nouveau `firestore.rules` dans la console Firebase (Firestore > Règles > Publier). Changer un nom affiché, un texte ou une couleur ne nécessite rien de tout ça.
 
 ## 2. Créer Firebase (10 minutes)
 
@@ -46,7 +58,7 @@ Tout se passe dans `docs/config.js` :
 
 ### Combien ça coûte ?
 
-Le plan gratuit (Spark) inclut 50 000 lectures et 20 000 écritures par jour. Chaque vote coûte environ 3 écritures. Mais chaque nouveau vote est aussi envoyé à toutes les personnes qui ont la page résultats ouverte (environ 1 lecture par personne connectée).
+Le plan gratuit (Spark) inclut 50 000 lectures et 20 000 écritures par jour. Chaque vote coûte environ 3 écritures (donc environ 9 pour une personne qui vote dans les 3 catégories). Mais chaque nouveau vote est aussi envoyé à toutes les personnes qui ont la page résultats ouverte (environ 1 lecture par personne connectée).
 
 - **Jusqu'à ~200 votants** connectés en même temps : le plan gratuit suffit.
 - **Au-delà**, passe au plan **Blaze** (paiement à l'usage) et crée une alerte budget à 5 €. Pour quelques milliers de votants, ça coûte quelques centimes. Si le quota gratuit est dépassé sans passer en Blaze, le vote s'arrête jusqu'au lendemain.
@@ -86,4 +98,4 @@ npm install
 npm run test:rules
 ```
 
-Les 24 tests vérifient notamment : impossible de revoter, de modifier ou supprimer un vote, de voter pour quelqu'un d'autre, de gonfler un compteur, ou de lire les votes des autres.
+Les 34 tests vérifient notamment : impossible de revoter dans une catégorie, de modifier ou supprimer un vote, de voter pour quelqu'un d'autre, de voter pour un nommé d'une autre catégorie, de gonfler un compteur, ou de lire les votes des autres.

@@ -1,12 +1,13 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, increment, serverTimestamp, collection, getDocs } from 'firebase/firestore';
 import fs from 'fs';
+import { CATEGORIES } from '../docs/config.js';
 
 const env = await initializeTestEnvironment({
   projectId: 'demo-fdo',
   firestore: { rules: fs.readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8085 }
 });
-const zeros = { nova: 0, pulse: 0, orbit: 0, mosaic: 0, echo: 0 };
+const zeros = (cat) => Object.fromEntries(CATEGORIES.find((c) => c.id === cat).nominees.map((n) => [n.id, 0]));
 let pass = 0, fail = 0;
 const t = async (name, p) => { try { await p; pass++; console.log('ok  ', name); } catch (e) { fail++; console.log('FAIL', name, e.message); } };
 
@@ -14,42 +15,62 @@ const alice = env.authenticatedContext('alice').firestore();
 const bob = env.authenticatedContext('bob').firestore();
 const anon = env.unauthenticatedContext().firestore();
 
-const vote = (db, uid, a, s = '3', extra = {}) => {
+const shard = (db, cat, s) => doc(db, 'counts', cat, 'shards', s);
+const ballot = (db, cat, uid) => doc(db, 'votes', cat, 'ballots', uid);
+const vote = (db, cat, uid, a, s = '3', opts = {}) => {
   const b = writeBatch(db);
-  b.set(doc(db, 'votes', uid), { a, s, t: serverTimestamp(), ...extra });
-  b.update(doc(db, 'counts', s), { [a]: increment(1) });
+  b.set(ballot(db, cat, uid), { a, s, t: serverTimestamp(), ...(opts.extra || {}) });
+  b.update(shard(db, opts.shardCat || cat, s), { [opts.inc || a]: increment(opts.by || 1) });
   return b.commit();
 };
 
-await t('crée un compteur à zéro', assertSucceeds(setDoc(doc(alice, 'counts', '3'), zeros)));
-await t('refuse un compteur non nul', assertFails(setDoc(doc(alice, 'counts', '4'), { ...zeros, nova: 5 })));
-await t('refuse un compteur hors liste', assertFails(setDoc(doc(alice, 'counts', '99'), zeros)));
-await t('refuse de recréer (écraser) un compteur', assertFails(setDoc(doc(bob, 'counts', '3'), zeros)));
-await t('non connecté ne peut pas voter', assertFails(vote(anon, 'x', 'nova')));
-await t('alice vote nova', assertSucceeds(vote(alice, 'alice', 'nova')));
-await t('alice ne peut pas revoter', assertFails(vote(alice, 'alice', 'pulse')));
-await t('alice ne peut pas revoter (autre compteur)', assertSucceeds(setDoc(doc(alice, 'counts', '5'), zeros)).then(() => assertFails(vote(alice, 'alice', 'pulse', '5'))));
-await t('alice ne peut pas modifier son vote', assertFails(updateDoc(doc(alice, 'votes', 'alice'), { a: 'pulse' })));
-await t('alice ne peut pas supprimer son vote', assertFails(deleteDoc(doc(alice, 'votes', 'alice'))));
-await t('bob ne peut pas voter au nom de quelqu’un', assertFails(vote(bob, 'carol', 'echo')));
-await t('bob : incrément seul sans vote refusé', assertFails(updateDoc(doc(bob, 'counts', '3'), { echo: increment(1) })));
-await t('bob : +2 refusé', assertFails((() => { const b = writeBatch(bob); b.set(doc(bob, 'votes', 'bob'), { a: 'echo', s: '3', t: serverTimestamp() }); b.update(doc(bob, 'counts', '3'), { echo: increment(2) }); return b.commit(); })()));
-await t('bob : vote sans incrément refusé', assertFails(setDoc(doc(bob, 'votes', 'bob'), { a: 'echo', s: '3', t: serverTimestamp() })));
-await t('bob : incrément sur une autre agence refusé', assertFails((() => { const b = writeBatch(bob); b.set(doc(bob, 'votes', 'bob'), { a: 'echo', s: '3', t: serverTimestamp() }); b.update(doc(bob, 'counts', '3'), { nova: increment(1) }); return b.commit(); })()));
-await t('bob : agence inconnue refusée', assertFails(vote(bob, 'bob', 'fake')));
-await t('bob : champ en trop refusé', assertFails(vote(bob, 'bob', 'echo', '3', { hack: 1 })));
-await t('bob : vote valide', assertSucceeds(vote(bob, 'bob', 'echo')));
-await t('tout le monde lit les compteurs', assertSucceeds(getDocs(collection(anon, 'counts'))));
-await t('personne ne liste les votes', assertFails(getDocs(collection(alice, 'votes'))));
-await t('bob ne lit pas le vote d’alice', assertFails(getDoc(doc(bob, 'votes', 'alice'))));
-await t('alice lit son propre vote', assertSucceeds(getDoc(doc(alice, 'votes', 'alice'))));
-await t('compteur effacé refusé', assertFails(deleteDoc(doc(alice, 'counts', '3'))));
+// Compteurs
+await t('crée un compteur à zéro (agences)', assertSucceeds(setDoc(shard(alice, 'agences', '3'), zeros('agences'))));
+await t('crée un compteur à zéro (influenceurs)', assertSucceeds(setDoc(shard(alice, 'influenceurs', '3'), zeros('influenceurs'))));
+await t('crée un compteur à zéro (guests)', assertSucceeds(setDoc(shard(alice, 'guests', '3'), zeros('guests'))));
+await t('refuse un compteur non nul', assertFails(setDoc(shard(alice, 'agences', '4'), { ...zeros('agences'), nova: 5 })));
+await t('refuse un compteur avec les nommés d’une autre catégorie', assertFails(setDoc(shard(alice, 'guests', '4'), zeros('agences'))));
+await t('refuse une catégorie inconnue', assertFails(setDoc(shard(alice, 'fake', '3'), zeros('agences'))));
+await t('refuse un compteur hors liste', assertFails(setDoc(shard(alice, 'agences', '99'), zeros('agences'))));
+await t('refuse d’écraser un compteur', assertFails(setDoc(shard(bob, 'agences', '3'), zeros('agences'))));
 
-await env.withSecurityRulesDisabled(async (c) => {
-  const s = (await getDoc(doc(c.firestore(), 'counts', '3'))).data();
-  const ok = s.nova === 1 && s.echo === 1 && s.pulse === 0;
+// Votes
+await t('non connecté ne peut pas voter', assertFails(vote(anon, 'agences', 'x', 'nova')));
+await t('alice vote agences : nova', assertSucceeds(vote(alice, 'agences', 'alice', 'nova')));
+await t('alice vote influenceurs : maya', assertSucceeds(vote(alice, 'influenceurs', 'alice', 'maya')));
+await t('alice vote guests : jade', assertSucceeds(vote(alice, 'guests', 'alice', 'jade')));
+await t('alice ne peut pas revoter dans agences', assertFails(vote(alice, 'agences', 'alice', 'pulse')));
+await t('alice ne peut pas revoter via un autre compteur', assertSucceeds(setDoc(shard(alice, 'agences', '5'), zeros('agences'))).then(() => assertFails(vote(alice, 'agences', 'alice', 'pulse', '5'))));
+await t('alice ne peut pas modifier son vote', assertFails(updateDoc(ballot(alice, 'agences', 'alice'), { a: 'pulse' })));
+await t('alice ne peut pas supprimer son vote', assertFails(deleteDoc(ballot(alice, 'agences', 'alice'))));
+await t('bob ne peut pas voter au nom de quelqu’un', assertFails(vote(bob, 'agences', 'carol', 'echo')));
+await t('bob : nommé d’une autre catégorie refusé', assertFails(vote(bob, 'agences', 'bob', 'maya')));
+await t('bob : incrément sur le compteur d’une autre catégorie refusé', assertFails(vote(bob, 'agences', 'bob', 'echo', '3', { shardCat: 'guests', inc: 'jade' })));
+await t('bob : incrément seul sans vote refusé', assertFails(updateDoc(shard(bob, 'agences', '3'), { echo: increment(1) })));
+await t('bob : +2 refusé', assertFails(vote(bob, 'agences', 'bob', 'echo', '3', { by: 2 })));
+await t('bob : vote sans incrément refusé', assertFails(setDoc(ballot(bob, 'agences', 'bob'), { a: 'echo', s: '3', t: serverTimestamp() })));
+await t('bob : incrément sur un autre nommé refusé', assertFails(vote(bob, 'agences', 'bob', 'echo', '3', { inc: 'nova' })));
+await t('bob : nommé inconnu refusé', assertFails(vote(bob, 'agences', 'bob', 'fake')));
+await t('bob : champ en trop refusé', assertFails(vote(bob, 'agences', 'bob', 'echo', '3', { extra: { hack: 1 } })));
+await t('bob : vote valide (agences : echo)', assertSucceeds(vote(bob, 'agences', 'bob', 'echo')));
+await t('bob : vote valide (guests : jade)', assertSucceeds(vote(bob, 'guests', 'bob', 'jade')));
+
+// Lectures
+await t('tout le monde lit les compteurs', assertSucceeds(getDocs(collection(anon, 'counts', 'agences', 'shards'))));
+await t('personne ne liste les votes', assertFails(getDocs(collection(alice, 'votes', 'agences', 'ballots'))));
+await t('bob ne lit pas le vote d’alice', assertFails(getDoc(ballot(bob, 'agences', 'alice'))));
+await t('alice lit son propre vote', assertSucceeds(getDoc(ballot(alice, 'agences', 'alice'))));
+await t('compteur effacé refusé', assertFails(deleteDoc(shard(alice, 'agences', '3'))));
+await t('autre collection refusée', assertFails(setDoc(doc(alice, 'hack', 'x'), { a: 1 })));
+
+await env.withSecurityRulesDisabled(async (ctx) => {
+  const db = ctx.firestore();
+  const a = (await getDoc(shard(db, 'agences', '3'))).data();
+  const g = (await getDoc(shard(db, 'guests', '3'))).data();
+  const i = (await getDoc(shard(db, 'influenceurs', '3'))).data();
+  const ok = a.nova === 1 && a.echo === 1 && a.pulse === 0 && g.jade === 2 && i.maya === 1;
   ok ? pass++ : fail++;
-  console.log(ok ? 'ok  ' : 'FAIL', 'compteurs finaux', JSON.stringify(s));
+  console.log(ok ? 'ok  ' : 'FAIL', 'compteurs finaux', JSON.stringify({ agences: a, influenceurs: i, guests: g }));
 });
 console.log(`\n${pass} réussis, ${fail} échoués`);
 await env.cleanup();
