@@ -520,7 +520,13 @@ okBtn.addEventListener('click', async () => {
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-vote]');
-  if (b) openConfirm(b.dataset.cat, b.dataset.vote);
+  if (b) return openConfirm(b.dataset.cat, b.dataset.vote);
+  // toute la carte du carrousel ouvre la fiche, comme le bouton « Découvrir »
+  const card = e.target.closest('.card');
+  if (card && !e.target.closest('a, button') && !getSelection().toString()) {
+    const link = card.querySelector('a.btn');
+    if (link) link.click();
+  }
 });
 
 /* ================= feedback ================= */

@@ -31,7 +31,7 @@ Tout se passe dans `docs/config.js` :
 
 - `AWARD` : nom de l'événement, ouverture/fermeture des votes, mélange de l'ordre des nommés.
 - `CATEGORIES` : les 3 catégories (titre, phrase d'intro, couleur) et leurs nommés (nom, accroche, description, lien, chiffres clés, couleur, logo ou photo).
-  - Logo ou photo : dépose le fichier dans `docs/assets/` (par ex. `docs/assets/maya.jpg`) et mets `photo: "assets/maya.jpg"`. Photos de personnes : carrées, cadrées sur le visage.
+  - Logo ou photo : dépose le fichier dans `docs/assets/` (par ex. `docs/assets/sous-influence/inf-1.jpg`) et mets `photo: "assets/sous-influence/inf-1.jpg"`. Photos de personnes : format portrait 4:5, elles s'affichent en plein format ; ajoute `face` (petite photo carrée sur le visage) pour les pastilles rondes.
   - Couleur : choisis une teinte assez foncée pour que le texte blanc reste lisible (vérifiable sur https://webaim.org/resources/contrastchecker/ : il faut au moins 4.5:1).
   - Tu peux ajouter ou retirer des nommés, ou même une catégorie : le site s'adapte tout seul.
 

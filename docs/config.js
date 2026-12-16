@@ -52,8 +52,8 @@ export const CATEGORIES = [
     linkLabel: "Visiter le site",
     round: false,             // false = logo, true = photo ronde
     nominees: [
-      { id: "nova", name: "Nova", color: "#d6124a", photo: null, tag: "Lifestyle, mode et beauté",
-        desc: "Nova accompagne les marques premium avec des créateurs triés sur le volet et des campagnes pensées pour Instagram et TikTok.",
+      { id: "sous-influence", name: "Sous Influence", color: "#d6124a", photo: null, tag: "Lifestyle, mode et beauté",
+        desc: "Sous Influence accompagne les marques premium avec des créateurs triés sur le volet et des campagnes pensées pour Instagram et TikTok.",
         url: "https://example.com", stats: [["120+", "créateurs"], ["8", "pays"], ["2016", "création"]] },
       { id: "pulse", name: "Pulse", color: "#2443d6", photo: null, tag: "Gaming, tech et streaming",
         desc: "Pulse connecte les marques aux communautés gaming : lives Twitch, intégrations YouTube et événements esport.",
@@ -79,7 +79,7 @@ export const CATEGORIES = [
     linkLabel: "Voir le profil",
     round: true,
     nominees: [
-      { id: "maya", name: "Influenceur 1", agency: "Sous Influence", color: "#c2185b",
+      { id: "afkevin", name: "AFKevin", agency: "Sous Influence", color: "#c2185b",
         photo: "assets/sous-influence/inf-1.jpg", face: "assets/sous-influence/inf-1-face.jpg", focus: "46% 28%",
         tag: "Gaming et streaming",
         desc: "Texte de présentation à venir.",

@@ -87,9 +87,9 @@ main[data-v=category] .rail{flex:1 0 auto}
 .card h2{font-size:clamp(2rem, 10vw, 3rem);margin-top:auto;padding-top:.5rem}
 .card .tag{font-size:1rem;line-height:1.35}
 .card .btn{margin-top:.25rem}
-.card .btn::after{content:"";position:absolute;inset:0;border-radius:inherit;border-radius:28px}
 .card{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.card:has(.btn:active){transform:scale(.98)}
+.card:active{transform:scale(.98)}
+.card .btn:active:not(:disabled){transform:none}
 .card:has(.btn:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
 /* personne avec photo : la photo remplit la carte / le haut de la fiche, texte sur dégradé */
 .card.photo,.hero.photo{position:relative;isolation:isolate;overflow:hidden}

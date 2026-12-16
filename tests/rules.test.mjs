@@ -28,28 +28,28 @@ const vote = (db, cat, uid, a, s = '3', opts = {}) => {
 await t('crée un compteur à zéro (agences)', assertSucceeds(setDoc(shard(alice, 'agences', '3'), zeros('agences'))));
 await t('crée un compteur à zéro (influenceurs)', assertSucceeds(setDoc(shard(alice, 'influenceurs', '3'), zeros('influenceurs'))));
 await t('crée un compteur à zéro (guests)', assertSucceeds(setDoc(shard(alice, 'guests', '3'), zeros('guests'))));
-await t('refuse un compteur non nul', assertFails(setDoc(shard(alice, 'agences', '4'), { ...zeros('agences'), nova: 5 })));
+await t('refuse un compteur non nul', assertFails(setDoc(shard(alice, 'agences', '4'), { ...zeros('agences'), 'sous-influence': 5 })));
 await t('refuse un compteur avec les nommés d’une autre catégorie', assertFails(setDoc(shard(alice, 'guests', '4'), zeros('agences'))));
 await t('refuse une catégorie inconnue', assertFails(setDoc(shard(alice, 'fake', '3'), zeros('agences'))));
 await t('refuse un compteur hors liste', assertFails(setDoc(shard(alice, 'agences', '99'), zeros('agences'))));
 await t('refuse d’écraser un compteur', assertFails(setDoc(shard(bob, 'agences', '3'), zeros('agences'))));
 
 // Votes
-await t('non connecté ne peut pas voter', assertFails(vote(anon, 'agences', 'x', 'nova')));
-await t('alice vote agences : nova', assertSucceeds(vote(alice, 'agences', 'alice', 'nova')));
-await t('alice vote influenceurs : maya', assertSucceeds(vote(alice, 'influenceurs', 'alice', 'maya')));
+await t('non connecté ne peut pas voter', assertFails(vote(anon, 'agences', 'x', 'sous-influence')));
+await t('alice vote agences : sous-influence', assertSucceeds(vote(alice, 'agences', 'alice', 'sous-influence')));
+await t('alice vote influenceurs : afkevin', assertSucceeds(vote(alice, 'influenceurs', 'alice', 'afkevin')));
 await t('alice vote guests : jade', assertSucceeds(vote(alice, 'guests', 'alice', 'jade')));
 await t('alice ne peut pas revoter dans agences', assertFails(vote(alice, 'agences', 'alice', 'pulse')));
 await t('alice ne peut pas revoter via un autre compteur', assertSucceeds(setDoc(shard(alice, 'agences', '5'), zeros('agences'))).then(() => assertFails(vote(alice, 'agences', 'alice', 'pulse', '5'))));
 await t('alice ne peut pas modifier son vote', assertFails(updateDoc(ballot(alice, 'agences', 'alice'), { a: 'pulse' })));
 await t('alice ne peut pas supprimer son vote', assertFails(deleteDoc(ballot(alice, 'agences', 'alice'))));
 await t('bob ne peut pas voter au nom de quelqu’un', assertFails(vote(bob, 'agences', 'carol', 'echo')));
-await t('bob : nommé d’une autre catégorie refusé', assertFails(vote(bob, 'agences', 'bob', 'maya')));
+await t('bob : nommé d’une autre catégorie refusé', assertFails(vote(bob, 'agences', 'bob', 'afkevin')));
 await t('bob : incrément sur le compteur d’une autre catégorie refusé', assertFails(vote(bob, 'agences', 'bob', 'echo', '3', { shardCat: 'guests', inc: 'jade' })));
 await t('bob : incrément seul sans vote refusé', assertFails(updateDoc(shard(bob, 'agences', '3'), { echo: increment(1) })));
 await t('bob : +2 refusé', assertFails(vote(bob, 'agences', 'bob', 'echo', '3', { by: 2 })));
 await t('bob : vote sans incrément refusé', assertFails(setDoc(ballot(bob, 'agences', 'bob'), { a: 'echo', s: '3', t: serverTimestamp() })));
-await t('bob : incrément sur un autre nommé refusé', assertFails(vote(bob, 'agences', 'bob', 'echo', '3', { inc: 'nova' })));
+await t('bob : incrément sur un autre nommé refusé', assertFails(vote(bob, 'agences', 'bob', 'echo', '3', { inc: 'sous-influence' })));
 await t('bob : nommé inconnu refusé', assertFails(vote(bob, 'agences', 'bob', 'fake')));
 await t('bob : champ en trop refusé', assertFails(vote(bob, 'agences', 'bob', 'echo', '3', { extra: { hack: 1 } })));
 await t('bob : vote valide (agences : echo)', assertSucceeds(vote(bob, 'agences', 'bob', 'echo')));
@@ -68,7 +68,7 @@ await env.withSecurityRulesDisabled(async (ctx) => {
   const a = (await getDoc(shard(db, 'agences', '3'))).data();
   const g = (await getDoc(shard(db, 'guests', '3'))).data();
   const i = (await getDoc(shard(db, 'influenceurs', '3'))).data();
-  const ok = a.nova === 1 && a.echo === 1 && a.pulse === 0 && g.jade === 2 && i.maya === 1;
+  const ok = a['sous-influence'] === 1 && a.echo === 1 && a.pulse === 0 && g.jade === 2 && i.afkevin === 1;
   ok ? pass++ : fail++;
   console.log(ok ? 'ok  ' : 'FAIL', 'compteurs finaux', JSON.stringify({ agences: a, influenceurs: i, guests: g }));
 });
