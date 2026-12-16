@@ -85,6 +85,10 @@ main[data-v=category] .rail{flex:1 0 auto}
 .card h2{font-size:clamp(2rem, 10vw, 3rem);margin-top:auto;padding-top:.5rem}
 .card .tag{font-size:1rem;line-height:1.35}
 .card .btn{margin-top:.25rem}
+.card .btn::after{content:"";position:absolute;inset:0;border-radius:inherit;border-radius:28px}
+.card{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.card:has(.btn:active){transform:scale(.98)}
+.card:has(.btn:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
 .ctrl{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-bottom:1rem}
 .dots{display:flex;gap:0;margin-left:-4px}
 .dots button{width:32px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
