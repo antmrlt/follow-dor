@@ -69,9 +69,9 @@ export const CATEGORIES = [
       { id: "la-niche", name: "La Niche", color: "#161616", photo: "assets/la-niche/logo.svg", tag: "Too niche to ignore",
         desc: "Agence de talents IA. À La Niche, une idée fixe devient un personnage : un nom, une façon de parler, de petites manies. Puis une question : qu’est-ce qu’il ferait de ce produit ? Les meilleurs dans leur domaine. Souvent les seuls.",
         url: "https://laniche.pierrelepottier.chatgpt.site/", stats: [["4", "talents"], ["13", "partenariats"], ["100 %", "IA"]] },
-      { id: "maison-bluff", name: "Maison Bluff", color: "#4b1b33", photo: "assets/maison-bluff/logo.webp", tag: "Infos à venir",
-        desc: "Présentation de l’agence bientôt disponible.",
-        url: null, stats: [] }
+      { id: "maison-bluff", name: "Maison Bluff", color: "#4b1b33", photo: "assets/maison-bluff/logo.webp", tag: "On fait parler les marques",
+        desc: "L’agence d’influence qui s’occupe de tout : l’idée, le tournage, la diffusion et la fête. Des talents qui prennent tout très au sérieux. « Vous apportez la marque, la maison fait le reste. »",
+        url: "https://maison-bluff.vercel.app/", stats: [["3", "talents"], ["6", "marques"], ["1", "toit pour tout faire"]] }
     ]
   },
   {
@@ -128,7 +128,17 @@ export const CATEGORIES = [
         photo: "assets/la-niche/lucien.webp", face: "assets/la-niche/lucien-face.webp", focus: "50% 30%",
         tag: "Fan du décor penché",
         desc: "Barbecue, garage, bureau : chez lui, tout penche. « À chaque chute, je rembobine pour voir où ils ont mis les pieds. »",
-        url: "https://laniche.pierrelepottier.chatgpt.site/talent/lucien-gobli", stats: [["8 426", "abonnés"], ["@lucien.gobli", "pseudo"]] }
+        url: "https://laniche.pierrelepottier.chatgpt.site/talent/lucien-gobli", stats: [["8 426", "abonnés"], ["@lucien.gobli", "pseudo"]] },
+      { id: "bruno", name: "Coach Bruno", agency: "Maison Bluff", color: "#b03a06",
+        photo: "assets/maison-bluff/bruno.webp", face: "assets/maison-bluff/bruno-face.webp", focus: "50% 25%",
+        tag: "Sport, énergie et pom-pom",
+        desc: "Prof de physique à Créteil, persuadé d’être une légende du pom-pom. Il calcule chaque figure au tableau, puis la rate en direct. « Le pom-pom, c’est une science. »",
+        url: "https://maison-bluff.vercel.app/talents/bruno", stats: [["2,1 M", "abonnés"], ["@coach.bruno", "pseudo"]] },
+      { id: "gaston", name: "Monsieur Gaston", agency: "Maison Bluff", color: "#a3326b",
+        photo: "assets/maison-bluff/gaston.webp", face: "assets/maison-bluff/gaston-face.webp", focus: "55% 10%",
+        tag: "Coiffure pour poupées",
+        desc: "À la tête de 312 poupées, toutes baptisées. Il les coiffe avec le plus grand sérieux, et chaque coupe finit au bol. « Chaque poupée a droit à sa coupe. »",
+        url: "https://maison-bluff.vercel.app/talents/gaston", stats: [["4,8 M", "abonnés"], ["@monsieur.gaston", "pseudo"]] }
     ]
   },
   {
@@ -180,7 +190,12 @@ export const CATEGORIES = [
         photo: "assets/la-niche/enora.webp", face: "assets/la-niche/enora-face.webp", focus: "50% 25%",
         tag: "La Sauterelle bretonne",
         desc: "Elle ne marche plus depuis 2006. Bâton sauteur à plein temps, de Douarnenez au reste du monde. Kenavo !",
-        url: "https://laniche.pierrelepottier.chatgpt.site/talent/enora-guillou", stats: [["48 600", "abonnés"], ["2006", "dernier pas"]] }
+        url: "https://laniche.pierrelepottier.chatgpt.site/talent/enora-guillou", stats: [["48 600", "abonnés"], ["2006", "dernier pas"]] },
+      { id: "lucila", name: "Lucila Dinamita", agency: "Maison Bluff", color: "#b3125a",
+        photo: "assets/maison-bluff/lucila.webp", face: "assets/maison-bluff/lucila-face.webp", focus: "50% 15%",
+        tag: "Catch en tutu",
+        desc: "Chargée de formation la semaine, catcheuse le dimanche, en costume de sumo gonflable et tutu. Elle a perdu 46 combats sur 48. « Je ne tombe pas, je rebondis. »",
+        url: "https://maison-bluff.vercel.app/talents/lucile", stats: [["6,4 M", "abonnés"], ["@lucila.dinamita", "pseudo"]] }
     ]
   }
 ];

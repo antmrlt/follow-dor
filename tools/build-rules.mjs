@@ -58,8 +58,8 @@ ${zeros}
         && request.resource.data.a in nominees()[cat]
         && request.resource.data.s in shards()
         && request.resource.data.t == request.time
-        && getAfter(shardPath(cat, request.resource.data.s)).data[request.resource.data.a]
-           == get(shardPath(cat, request.resource.data.s)).data[request.resource.data.a] + 1;
+        && getAfter(shardPath(cat, request.resource.data.s)).data.get(request.resource.data.a, 0)
+           == get(shardPath(cat, request.resource.data.s)).data.get(request.resource.data.a, 0) + 1;
       allow list, update, delete: if false;
     }
 
@@ -78,7 +78,7 @@ ${zeros}
 
     function oneMore(a) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly([a])
-        && request.resource.data[a] == resource.data[a] + 1;
+        && request.resource.data[a] == resource.data.get(a, 0) + 1; // 0 si nommé ajouté après coup
     }
 
     match /{document=**} {

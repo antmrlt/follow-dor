@@ -55,6 +55,13 @@ await t('bob : champ en trop refusé', assertFails(vote(bob, 'agences', 'bob', '
 await t('bob : vote valide (agences : maison-bluff)', assertSucceeds(vote(bob, 'agences', 'bob', 'maison-bluff')));
 await t('bob : vote valide (guests : gala)', assertSucceeds(vote(bob, 'guests', 'bob', 'gala')));
 
+// Nommé ajouté après l'ouverture : le compteur existant n'a pas encore sa case
+await env.withSecurityRulesDisabled((ctx) => { const { lucila, ...old } = zeros('guests'); return setDoc(shard(ctx.firestore(), 'guests', '7'), old); });
+const carol = env.authenticatedContext('carol').firestore();
+await t('carol : +2 sur un nouveau nommé refusé', assertFails(vote(carol, 'guests', 'carol', 'lucila', '7', { by: 2 })));
+await t('carol : vote valide pour un nouveau nommé', assertSucceeds(vote(carol, 'guests', 'carol', 'lucila', '7')));
+await t('carol ne peut pas revoter', assertFails(vote(carol, 'guests', 'carol', 'lucila', '7')));
+
 // Lectures
 await t('tout le monde lit les compteurs', assertSucceeds(getDocs(collection(anon, 'counts', 'agences', 'shards'))));
 await t('personne ne liste les votes', assertFails(getDocs(collection(alice, 'votes', 'agences', 'ballots'))));

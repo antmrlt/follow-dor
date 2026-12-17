@@ -98,4 +98,4 @@ npm install
 npm run test:rules
 ```
 
-Les 34 tests vérifient notamment : impossible de revoter dans une catégorie, de modifier ou supprimer un vote, de voter pour quelqu'un d'autre, de voter pour un nommé d'une autre catégorie, de gonfler un compteur, ou de lire les votes des autres.
+Les 37 tests vérifient notamment : impossible de revoter dans une catégorie, de modifier ou supprimer un vote, de voter pour quelqu'un d'autre, de voter pour un nommé d'une autre catégorie, de gonfler un compteur, ou de lire les votes des autres.
