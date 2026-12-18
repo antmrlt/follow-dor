@@ -162,6 +162,7 @@ main[data-v=hub] .dock{margin-top:auto}
 .hero .logo{width:clamp(6.5rem, 34vw, 9rem);aspect-ratio:1;font-size:clamp(3rem, 15vw, 4rem);align-self:center;margin-block:.25rem}
 .hero h1{font-size:clamp(2.5rem, 13vw, 4rem);margin-top:auto}
 .sheet-page{position:relative;margin-top:-1.75rem;background:var(--bg);border-radius:28px 28px 0 0;padding-top:1.5rem}
+@media (min-width:40rem){.hero,.sheet-page{width:100%;max-width:40rem;margin-inline:auto}.hero{margin-top:1rem;border-radius:28px 28px 0 0}}
 .kicker{font-size:.875rem;font-weight:700;color:var(--mute);margin-bottom:.25rem}
 .sheet-page .tag{font-size:1.1875rem;font-weight:700;line-height:1.3}
 .sheet-page .desc{margin-top:.75rem;font-size:1rem;line-height:1.6;max-width:36em}
