@@ -1,7 +1,7 @@
 // Génère firestore.rules à partir des catégories et nommés de docs/config.js.
 // Usage : node tools/build-rules.mjs   (ou npm run rules)
 import { writeFileSync } from 'node:fs';
-import { CATEGORIES } from '../docs/config.js';
+import { AWARD, CATEGORIES } from '../docs/config.js';
 
 const ID = /^[a-z0-9-]{1,40}$/;
 for (const c of CATEGORIES) {
@@ -45,6 +45,10 @@ ${zeros}
     // Pour fermer les votes côté serveur, remplace true par false puis publie.
     function votingOpen() { return true; }
 
+    // Connexion Google obligatoire pour voter (AWARD.googleLogin dans docs/config.js) :
+    // un compte Google = un vote par catégorie, même en navigation privée.
+    function googleOk() { return ${AWARD.googleLogin ? "signedIn() && 'google.com' in request.auth.token.firebase.identities" : 'true'}; }
+
     function signedIn() { return request.auth != null; }
     function shardPath(cat, s) { return /databases/$(database)/documents/counts/$(cat)/shards/$(s); }
     function ballotPath(cat, uid) { return /databases/$(database)/documents/votes/$(cat)/ballots/$(uid); }
@@ -52,6 +56,7 @@ ${zeros}
     match /votes/{cat}/ballots/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow create: if votingOpen()
+        && googleOk()
         && cat in nominees()
         && signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['a', 's', 't'])

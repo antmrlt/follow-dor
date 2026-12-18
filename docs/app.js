@@ -76,6 +76,7 @@ const demoBackend = {
     for (const c of CATS) if (st.mine[c.id]) st.counts[c.id][st.mine[c.id]] = 1;
   },
   watch() {},
+  needsLogin() { return false; },
   async vote(cid, id) {
     await new Promise((r) => setTimeout(r, 400));
     st.counts[cid][id] += 1;
@@ -85,7 +86,7 @@ const demoBackend = {
 
 function firebaseBackend() {
   const base = 'https://www.gstatic.com/firebasejs/10.14.1';
-  let fs, db, auth;
+  let fs, db, auth, am;
   const zeros = (cid) => Object.fromEntries(catById.get(cid).nominees.map((n) => [n.id, 0]));
   return {
     async init() {
@@ -95,7 +96,7 @@ function firebaseBackend() {
         import(`${base}/firebase-firestore.js`),
         APP_CHECK_KEY ? import(`${base}/firebase-app-check.js`) : null
       ]);
-      fs = fsMod;
+      fs = fsMod; am = authMod;
       const app = appMod.initializeApp(FIREBASE);
       // App Check (reCAPTCHA invisible) : seules les requêtes venant du vrai site,
       // dans un vrai navigateur, sont acceptées par Firestore. Bloque les scripts de triche.
@@ -108,8 +109,12 @@ function firebaseBackend() {
           authMod.signInAnonymously(auth).catch((e) => { off(); reject(e); });
         });
       }
+      await this.loadMine();
+      st.mode = 'live';
+    },
+    // Dans quelles catégories ce compte a-t-il déjà voté ?
+    async loadMine() {
       const uid = auth.currentUser.uid;
-      // Dans quelles catégories ce téléphone a-t-il déjà voté ?
       await Promise.all(CATS.map(async (c) => {
         try {
           const d = await fs.getDoc(fs.doc(db, 'votes', c.id, 'ballots', uid));
@@ -118,7 +123,27 @@ function firebaseBackend() {
         } catch { /* hors ligne : on garde le cache local */ }
       }));
       saveMine();
-      st.mode = 'live';
+    },
+    // Connexion Google demandée pour voter : 1 compte Google = 1 vote par catégorie.
+    needsLogin() {
+      return !!AWARD.googleLogin && !(auth.currentUser && auth.currentUser.providerData.some((p) => p.providerId === 'google.com'));
+    },
+    // À appeler directement dans le clic (sinon la fenêtre Google est bloquée).
+    // Rattache Google à la session anonyme : les votes déjà faits sont conservés.
+    // Si ce compte Google est déjà utilisé ailleurs, on bascule dessus : renvoie true.
+    login() {
+      const provider = new am.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      return am.linkWithPopup(auth.currentUser, provider).then(async () => {
+        await auth.currentUser.getIdToken(true);
+        return false;
+      }, async (e) => {
+        const cred = e && e.code === 'auth/credential-already-in-use' && am.GoogleAuthProvider.credentialFromError(e);
+        if (!cred) throw e;
+        await am.signInWithCredential(auth, cred);
+        await this.loadMine();
+        return true;
+      });
     },
     // Résultats en direct d'une catégorie : somme des compteurs répartis.
     watch(cid) {
@@ -492,7 +517,11 @@ function openConfirm(cid, id) {
   $('#c-kicker').textContent = `${c.title} · confirmer ton vote`;
   $('#c-title').textContent = x.name;
   errEl.hidden = true;
-  okBtn.disabled = false; okBtn.textContent = 'Confirmer';
+  const login = backend && backend.needsLogin();
+  $('#c-desc').textContent = login
+    ? 'Un seul vote dans cette catégorie, définitif. Connecte-toi avec Google pour valider : ça évite les votes en double, ton nom n’est jamais affiché.'
+    : 'Un seul vote dans cette catégorie. Ce choix est définitif.';
+  okBtn.disabled = false; okBtn.textContent = login ? 'Continuer avec Google' : 'Confirmer';
   if (typeof dlg.showModal === 'function') dlg.showModal();
   else { dlg.setAttribute('open', ''); dlg.classList.add('fallback'); }
   okBtn.focus();
@@ -509,7 +538,30 @@ dlg.addEventListener('cancel', (e) => { if (okBtn.disabled) e.preventDefault(); 
 okBtn.addEventListener('click', async () => {
   if (!pending || okBtn.disabled) return;
   const { cid, id } = pending;
-  okBtn.disabled = true; okBtn.textContent = 'Envoi…'; errEl.hidden = true;
+  okBtn.disabled = true; errEl.hidden = true;
+  if (backend.needsLogin()) {
+    okBtn.textContent = 'Connexion…';
+    try {
+      const switched = await backend.login(); // appelé tout de suite : la fenêtre Google s'ouvre dans le clic
+      if (switched && st.mine[cid]) { // ce compte Google avait déjà voté ici
+        closeConfirm();
+        showToast('Ce compte Google a déjà voté dans cette catégorie.');
+        freshCat = null;
+        const target = `#resultats/${cid}`;
+        if (location.hash === target) render(true); else location.hash = target;
+        return;
+      }
+    } catch (e) {
+      okBtn.disabled = false; okBtn.textContent = 'Continuer avec Google';
+      const code = e && e.code;
+      errEl.textContent = code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' ? 'Connexion Google annulée. Réessaie pour valider ton vote.'
+        : code === 'auth/popup-blocked' ? 'La fenêtre de connexion a été bloquée. Autorise les pop-ups puis réessaie.'
+        : 'La connexion Google n’a pas abouti. Réessaie dans un instant.';
+      errEl.hidden = false;
+      return;
+    }
+  }
+  okBtn.textContent = 'Envoi…';
   try {
     const voted = await backend.vote(cid, id);
     st.mine[cid] = voted; saveMine();
@@ -542,6 +594,8 @@ document.addEventListener('click', (e) => {
 });
 
 /* ================= feedback ================= */
+let toastT = 0;
+function showToast(t) { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 4500); }
 function announce(t) { const l = $('#live'); l.textContent = ''; setTimeout(() => { l.textContent = t; }, 50); }
 function burst(color) {
   if (reduced()) return;

@@ -11,8 +11,11 @@ const zeros = (cat) => Object.fromEntries(CATEGORIES.find((c) => c.id === cat).n
 let pass = 0, fail = 0;
 const t = async (name, p) => { try { await p; pass++; console.log('ok  ', name); } catch (e) { fail++; console.log('FAIL', name, e.message); } };
 
-const alice = env.authenticatedContext('alice').firestore();
-const bob = env.authenticatedContext('bob').firestore();
+// Votants connectés avec Google (session anonyme rattachée à un compte Google)
+const google = (uid) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'google.com', identities: { 'google.com': ['g-' + uid] } } }).firestore();
+const alice = google('alice');
+const bob = google('bob');
+const dan = env.authenticatedContext('dan', { firebase: { sign_in_provider: 'anonymous', identities: {} } }).firestore();
 const anon = env.unauthenticatedContext().firestore();
 
 const shard = (db, cat, s) => doc(db, 'counts', cat, 'shards', s);
@@ -36,6 +39,7 @@ await t('refuse d’écraser un compteur', assertFails(setDoc(shard(bob, 'agence
 
 // Votes
 await t('non connecté ne peut pas voter', assertFails(vote(anon, 'agences', 'x', 'sous-influence')));
+await t('session anonyme sans Google ne peut pas voter', assertFails(vote(dan, 'agences', 'dan', 'sous-influence')));
 await t('alice vote agences : sous-influence', assertSucceeds(vote(alice, 'agences', 'alice', 'sous-influence')));
 await t('alice vote influenceurs : afkevin', assertSucceeds(vote(alice, 'influenceurs', 'alice', 'afkevin')));
 await t('alice vote guests : gala', assertSucceeds(vote(alice, 'guests', 'alice', 'gala')));
@@ -57,7 +61,7 @@ await t('bob : vote valide (guests : gala)', assertSucceeds(vote(bob, 'guests', 
 
 // Nommé ajouté après l'ouverture : le compteur existant n'a pas encore sa case
 await env.withSecurityRulesDisabled((ctx) => { const { lucila, ...old } = zeros('guests'); return setDoc(shard(ctx.firestore(), 'guests', '7'), old); });
-const carol = env.authenticatedContext('carol').firestore();
+const carol = google('carol');
 await t('carol : +2 sur un nouveau nommé refusé', assertFails(vote(carol, 'guests', 'carol', 'lucila', '7', { by: 2 })));
 await t('carol : vote valide pour un nouveau nommé', assertSucceeds(vote(carol, 'guests', 'carol', 'lucila', '7')));
 await t('carol ne peut pas revoter', assertFails(vote(carol, 'guests', 'carol', 'lucila', '7')));

@@ -32,6 +32,10 @@ service cloud.firestore {
     // Pour fermer les votes côté serveur, remplace true par false puis publie.
     function votingOpen() { return true; }
 
+    // Connexion Google obligatoire pour voter (AWARD.googleLogin dans docs/config.js) :
+    // un compte Google = un vote par catégorie, même en navigation privée.
+    function googleOk() { return signedIn() && 'google.com' in request.auth.token.firebase.identities; }
+
     function signedIn() { return request.auth != null; }
     function shardPath(cat, s) { return /databases/$(database)/documents/counts/$(cat)/shards/$(s); }
     function ballotPath(cat, uid) { return /databases/$(database)/documents/votes/$(cat)/ballots/$(uid); }
@@ -39,6 +43,7 @@ service cloud.firestore {
     match /votes/{cat}/ballots/{uid} {
       allow get: if signedIn() && request.auth.uid == uid;
       allow create: if votingOpen()
+        && googleOk()
         && cat in nominees()
         && signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['a', 's', 't'])

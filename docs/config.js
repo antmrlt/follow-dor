@@ -25,6 +25,7 @@ export const AWARD = {
   name: "Les Follow d’Or",
   open: true,                 // false = votes clos, les résultats deviennent visibles par tous
   resultsBeforeVote: false,   // true = on peut voir les résultats d'une catégorie sans y avoir voté
+  googleLogin: true,         // true = connexion Google demandée au moment de voter (1 compte Google = 1 vote par catégorie)
   shuffle: true,              // ordre des nommés mélangé pour chaque visiteur (évite d'avantager le 1er)
   closedMessage: "Les votes sont clos. Merci pour ta participation !"
 };
