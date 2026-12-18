@@ -171,6 +171,9 @@ const face = (n, c, cls) => n.photo
   : `<span class="logo ${c.round ? 'round' : ''} ${cls}" aria-hidden="true">${esc(n.name.charAt(0))}</span>`;
 const segs = (count, on) => `<span class="segs" aria-hidden="true">${Array.from({ length: count }, (_, i) => `<i class="${i <= on ? 'on' : ''}"></i>`).join('')}</span>`;
 
+// petite photo (ou logo) dans les liens précédent / suivant de la fiche, version ordinateur
+const pp = (n, c) => n.photo ? `<span class="pn-pp${c.round ? ' round' : ''}" aria-hidden="true"><img src="${esc(c.round ? thumb(n) : n.photo)}" alt="" loading="lazy" decoding="async"></span>` : '';
+
 function voteLabel(c, n) {
   if (!AWARD.open) return 'Votes clos';
   if (st.mine[c.id]) return st.mine[c.id] === n.id ? 'Ton vote est pour ' + n.name : 'Tu as déjà voté ici';
@@ -243,7 +246,7 @@ function viewCategory(c) {
 function viewNominee(c, x) {
   const list = listOf(c), i = list.indexOf(x), n = list.length;
   const p = list[(i - 1 + n) % n], nx = list[(i + 1) % n];
-  return `<div class="hero${isShot(x, c) ? ' photo' : ''}" style="--c:${esc(x.color)}">
+  return `<div class="nom"><div class="hero${isShot(x, c) ? ' photo' : ''}" style="--c:${esc(x.color)}">
     ${isShot(x, c) ? shot(x, false) : ''}
     <div class="hero-in">
       ${segs(n, i)}
@@ -259,13 +262,13 @@ function viewNominee(c, x) {
       <p class="desc in" style="--i:3">${esc(x.desc)}</p>
       ${x.stats && x.stats.length ? `<ul class="chips in" style="--i:4" aria-label="Chiffres clés">${x.stats.map((s) => `<li><b>${esc(s[0])}</b> ${esc(s[1])}</li>`).join('')}</ul>` : ''}
       ${c.linkLabel && x.url ? `<a class="btn ghost site" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener noreferrer">${esc(c.linkLabel)} ${ICON.ext}<span class="sr">(s’ouvre dans un nouvel onglet)</span></a>` : ''}
-      <nav class="pn" aria-label="Autres ${esc(c.plural)}"><a href="#${c.id}/${esc(p.id)}">${ICON.prev} ${esc(p.name)}</a><a href="#${c.id}/${esc(nx.id)}">${esc(nx.name)} ${ICON.next}</a></nav>
+      <nav class="pn" aria-label="Autres ${esc(c.plural)}"><a href="#${c.id}/${esc(p.id)}">${ICON.prev}${pp(p, c)}<span class="pn-t"><small>Précédent</small><b>${esc(p.name)}</b></span></a><a class="pn-nx" href="#${c.id}/${esc(nx.id)}"><span class="pn-t"><small>Suivant</small><b>${esc(nx.name)}</b></span>${pp(nx, c)}${ICON.next}</a></nav>
       <div class="dock">
         <button type="button" class="btn solid big" data-vote="${esc(x.id)}" data-cat="${c.id}">${esc(voteLabel(c, x))}</button>
         <p class="hint" data-hint></p>
       </div>
     </div>
-  </div>`;
+  </div></div>`;
 }
 
 function tabs(active) {
