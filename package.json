@@ -6,7 +6,8 @@
   "scripts": {
     "rules": "node tools/build-rules.mjs",
     "test:rules": "npm run rules && firebase emulators:exec --only firestore --project demo-fdo \"node tests/rules.test.mjs\"",
-    "deploy:rules": "npm run rules && firebase deploy --only firestore:rules"
+    "deploy:rules": "npm run rules && firebase deploy --only firestore:rules",
+    "surveille": "node tools/surveille-votes.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^3.0.4",

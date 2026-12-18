@@ -457,7 +457,7 @@ function update(first = false) {
   sorted.forEach((x, k) => {
     const li = poll.querySelector(`[data-row="${CSS.escape(x.id)}"]`);
     const n = counts[x.id], p = tot ? Math.round((n / tot) * 100) : 0;
-    poll.appendChild(li);
+    if (poll.children[k] !== li) poll.insertBefore(li, poll.children[k] || null); // ne déplace que si le rang change
     li.classList.toggle('mine', st.mine[c.id] === x.id);
     $('[data-rk]', li).textContent = k + 1;
     tween($('[data-pct]', li), p, ' %');
@@ -569,6 +569,8 @@ function burst(color) {
 
 /* ================= boot ================= */
 addEventListener('hashchange', () => { if (dlg.open) closeConfirm(); render(); });
+// L'animation d'entrée ne joue qu'une fois : sans ça, une ligne déplacée (mise à jour en direct) la rejouerait.
+app.addEventListener('animationend', (e) => { if (e.animationName === 'in') e.target.classList.remove('in'); });
 
 /* ================= résultats : glisser pour changer de catégorie ================= */
 (() => {
