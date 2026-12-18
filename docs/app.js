@@ -103,6 +103,9 @@ function firebaseBackend() {
       if (acMod) acMod.initializeAppCheck(app, { provider: new acMod.ReCaptchaEnterpriseProvider(APP_CHECK_KEY), isTokenAutoRefreshEnabled: true });
       auth = authMod.getAuth(app);
       db = fs.getFirestore(app);
+      // Attendre que Firebase ait restauré la session enregistrée (sinon on ouvrirait
+      // une nouvelle session anonyme qui remplacerait la connexion Google à chaque rechargement).
+      await auth.authStateReady();
       if (!auth.currentUser) {
         await new Promise((resolve, reject) => {
           const off = authMod.onAuthStateChanged(auth, (u) => { if (u) { off(); resolve(); } }, reject);
